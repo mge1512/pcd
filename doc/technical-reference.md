@@ -1,7 +1,7 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.4
+**Version:** 0.5.5
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2026-12-26
 **License:** CC-BY-4.0
@@ -1089,11 +1089,45 @@ file, and its hash is embedded in every artefact. The deterministic emission
 of TYPE tables (section 21) applies the design of IP to data contracts. Full
 treatment in `doc/comparisons/PCD-vs-Intentional-Programming.md`.
 
+Model-Driven Architecture (MDA, Object Management Group, 2001) separates the
+description of a system from its platform. A platform-independent model is
+mapped to a platform and then to code, and the mapping can be exchanged. MDA
+had this idea first, and in PCD the deployment template has the role of the
+mapping (section 4). The difference is what applies it. In MDA a program
+applies rules to a formal model, so complete code needs a complete formal
+model. A study of 2014 with 450 practitioners found that developers rarely
+generate whole systems in this way. In PCD a language model applies a template
+to a specification that is partly prose. The specification can be read without
+training in a modelling language, the template also covers packages,
+documentation and evidence, and the output has to be checked in every run. MDA
+remains ahead as a vendor-neutral standard, in deterministic mappings, and in
+executable models that can be tested before the translation.
+
+A language workbench is a tool in which developers define a domain-specific
+language together with its editor and its generator. JetBrains MPS is an
+open-source one, and since 2026 an MCP server gives AI coding agents access to
+its models. An agent can write domain code, a person can review it, and a
+deterministic generator translates it. A deployment template could select such
+a language as its target; this has not been tried. Full treatment of both in
+`doc/comparisons/PCD-vs-Model-Driven-Architecture.md`.
+
 AWS Kiro (2025) is a proprietary, IDE-integrated, AWS-hosted product built
 around writing specifications before AI generates code. It does not define a
 portable, lintable specification format, has no deployment template abstraction,
 no formal verification path, no supply chain or packaging conventions, and no
 pathway to regulated-domain certification. The paradigms are complementary. 
+
+Codeplain (2025) has the same thesis as PCD. The specification is the durable
+artefact, code is generated from it again and is not maintained by hand, and a
+defect is corrected in the specification. Its open-source language Plain
+structures natural language into tiers, and a hosted, proprietary renderer
+generates the code. PCD differs in evidence and in independence from a
+provider. It records a hash of every translation input and embeds the
+specification hash in every artefact. Its complete pipeline can run on
+infrastructure of the user's choice. Technology choices stay out of the
+specification, and a second model can write the independent tests. Codeplain
+is ahead in guided authoring, in named customers and in commercial backing.
+Full treatment in `doc/comparisons/PCD-vs-Codeplain-Plain.md`.
 
 AI Unified Process (AIUP, 2026) is Simon Martinelli's spec-driven, AI-native
 methodology inspired by the Rational Unified Process. It uses Use Case
@@ -1181,13 +1215,38 @@ gate, with the one adaptation that the revise step edits the specification,
 hints or template and regenerates instead of editing code. Full treatment in
 `doc/comparisons/PCD-vs-HDAE.md`.
 
+The Elephant-Goldfish Model (EGM, Google, 2026) is a method for designing a
+software change with AI agents and reviewing the design before it is
+implemented. A session with the project context drafts a design document, and
+reviewers in fresh contexts report findings on it. EGM and PCD use the same
+test of completeness: a reader who has seen nothing else must be able to work
+from the document without making a design decision. EGM asks that reader for
+findings, and PCD asks for the implementation and tests it. An EGM document
+describes a change to one repository, and code and document are kept side by
+side afterwards. A PCD specification describes a component, and the code is
+generated from it again. EGM governs the review; PCD governs the artefact. EGM
+is ahead in applicability to existing codebases, in the depth of its review
+before implementation and in adoption. Full treatment in
+`doc/comparisons/PCD-vs-EGM.md`.
+
+The Spec-Driven Development workflow of Liatrio (2025) takes one engineer and
+an AI coding assistant through four phases for one piece of work:
+specification, task plan, implementation with evidence, validation. It agrees
+with PCD that intent is written down and evidence is planned before any code
+exists. Afterwards its documents are process artefacts, and the code and the
+tests are the durable result. In PCD the specification is the durable result.
+Liatrio SDD governs the task; PCD governs the artefact. Liatrio SDD is ahead
+in the low cost of adoption in any repository, in a stop rule for unverified
+requirements, and in a check of the changed files against the plan. Full
+treatment in `doc/comparisons/PCD-vs-Liatrio.md`.
+
 What is genuinely novel: natural language as the translator artifact (structured
 Markdown, not a programming language or formal language); deployment templates
 as a first-class concept (target language is not a human decision); formal
 verification as optional and pluggable; regulated-domain certification as a
 design goal from the start; and self-hosting from the first artifact. The
-three ideas that PCD shares with Intentional Programming are not part of this
-claim.
+three ideas that PCD shares with Intentional Programming and the separate
+platform mapping of Model-Driven Architecture are not part of this claim.
 
 ---
 
@@ -1436,6 +1495,21 @@ ends over the same engine behaviour.
 - Simonyi2006: Charles Simonyi, Magnus Christerson and Shane Clifford,
   "Intentional Software". Proceedings of OOPSLA 2006, pages 451-464.
   DOI: 10.1145/1167473.1167511.
+- OMG2003: Object Management Group, "MDA Guide Version 1.0.1". Document
+  omg/2003-06-01, June 2003. Overview: https://www.omg.org/mda/specs.htm
+- Whittle2014: Jon Whittle, John Hutchinson and Mark Rouncefield, "The State
+  of Practice in Model-Driven Engineering". IEEE Software 31(3), 2014.
+  DOI: 10.1109/MS.2013.65.
+- JetBrains2026: JetBrains, "MPS 2026.1 Has Been Released!". The JetBrains
+  Blog, 14 July 2026. https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/
+- Sawers2026: Paul Sawers, "Code should be regenerated, not maintained:
+  Codeplain makes the case for spec-driven development". The New Stack,
+  25 June 2026. Language: https://plainlang.org
+- Suchy2026: Brian Suchy et al., "Introducing the Elephant-Goldfish Model
+  plugin". Google Open Source Blog, 22 October 2026.
+  Project: https://github.com/google/elephant-goldfish-model
+- Liatrio2025: Liatrio, Spec-Driven Development workflow. First release
+  October 2025. https://github.com/liatrio-labs/spec-driven-workflow
 - REUSE: FSFE REUSE Specification v3.3 — standardised method for declaring
   copyright and licensing in software projects using SPDX identifiers.
   https://reuse.software/

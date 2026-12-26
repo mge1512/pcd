@@ -1,7 +1,7 @@
 # PCD vs the Elephant-Goldfish Model
 
-Version: 2026.11.05.02
-Date:    2026-11-05
+Version: 2026.12.26.01
+Date:    2026-12-26
 Author:  Matthias G. Eckermann <pcd@mailbox.org>
 Status:  Draft, intended for public use
 Scope:   doc/comparisons/
@@ -752,6 +752,9 @@ Four statements about PCD need the same care.
 
 ## Changelog
 
+- 2026.12.26.01 - Mirror updates applied: whitepaper (A.12, Comparative
+  Summary, References, row 0.5.5) and technical reference (section 18,
+  References). The comparison itself is unchanged.
 - 2026.11.05.02 - Three corrections after a review against the
   repositories. Section 6.1: the five-stage review runs on a document without
   an implementation plan, and a single stage can be run alone; the earlier
