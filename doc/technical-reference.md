@@ -1121,13 +1121,15 @@ Codeplain (2025) has the same thesis as PCD. The specification is the durable
 artefact, code is generated from it again and is not maintained by hand, and a
 defect is corrected in the specification. Its open-source language Plain
 structures natural language into tiers, and a hosted, proprietary renderer
-generates the code. PCD differs in evidence and in independence from a
-provider. It records a hash of every translation input and embeds the
-specification hash in every artefact. Its complete pipeline can run on
-infrastructure of the user's choice. Technology choices stay out of the
-specification, and a second model can write the independent tests. Codeplain
-is ahead in guided authoring, in named customers and in commercial backing.
-Full treatment in `doc/comparisons/PCD-vs-Codeplain-Plain.md`.
+generates the code. The commit history of its client contains specifications
+in Plain since May 2024, which is before the first draft of PCD. PCD differs
+in evidence and in independence from a provider. It records a hash of every
+translation input and embeds the specification hash in every artefact. Its
+complete pipeline can run on infrastructure of the user's choice. Technology
+choices stay out of the specification, and a second model can write the
+independent tests. Codeplain is ahead in guided authoring, in named customers
+and in commercial backing. Full treatment in
+`doc/comparisons/PCD-vs-Codeplain-Plain.md`.
 
 AI Unified Process (AIUP, 2026) is Simon Martinelli's spec-driven, AI-native
 methodology inspired by the Rational Unified Process. It uses Use Case
@@ -1247,6 +1249,8 @@ verification as optional and pluggable; regulated-domain certification as a
 design goal from the start; and self-hosting from the first artifact. The
 three ideas that PCD shares with Intentional Programming and the separate
 platform mapping of Model-Driven Architecture are not part of this claim.
+Structured natural language as the source is older as well (Codeplain). It
+belongs to the claim only in combination with the other items.
 
 ---
 
@@ -1505,6 +1509,9 @@ ends over the same engine behaviour.
 - Sawers2026: Paul Sawers, "Code should be regenerated, not maintained:
   Codeplain makes the case for spec-driven development". The New Stack,
   25 June 2026. Language: https://plainlang.org
+- Codeplain2024: Codeplain, plain2code client, source repository. First
+  specifications in Plain in commit ef49be63ad88, 14 May 2024.
+  https://github.com/Codeplain-ai/codeplain
 - Suchy2026: Brian Suchy et al., "Introducing the Elephant-Goldfish Model
   plugin". Google Open Source Blog, 22 October 2026.
   Project: https://github.com/google/elephant-goldfish-model
