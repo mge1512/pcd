@@ -2,7 +2,7 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.5
+**Version:** 0.5.6
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2026-12-26
 
@@ -1961,6 +1961,13 @@ Generates code from freeform natural language prompts. Widely adopted for produc
 **Correct-by-Construction Synthesis (Research)**
 Academic research into automatically synthesising programs from formal specifications exists under labels including "program synthesis", "correct-by-construction development", and "specification-carrying code." Active research groups at MIT, CMU, and several European universities. Key differences: research prototypes, not productised; require formal specification languages (not natural language); no deployment template concept; no pathway to regulated-domain certification.
 
+**SpecLang, GitHub Next (Industry research, 2023)**
+SpecLang was a research prototype of GitHub Next, published in November 2023 and archived since. Its source is a structured text in natural language that the developer maintains. A language model compiles the text, and the generated code is secondary \[SpecLang2023\]. PCD has the same kind of source and the same view of the code, and SpecLang had both first. The prototype generated mobile apps with React Native. Neither the tool nor its source code was released \[Syme2025\].
+
+Key differences from Post-Coding Development: what happens to a gap in the specification. SpecLang lets the model fill it and shows the running app, and the developer adds detail where the choice was wrong. PCD looks for gaps before the translation with a linter, an interview and a review, and it tests the output against the EXAMPLES. Stated as one sentence: in SpecLang the model fills the gaps of the specification; in PCD the author closes them before the translation. PCD also selects the target in a template and records the inputs of each translation. SpecLang is ahead in immediate feedback, in an easy start and in a notation for user interfaces.
+
+No published reason for the end of the project was found. Later texts of GitHub Next ask whether the generated code stays stable when the specification changes. The group continued with the opposite design, in which the code is kept and the specification is temporary \[GitHubNext2024\]. The question applies to PCD as well. In PCD the code may differ after a change. Every output has to compile and to pass tests that are written from the same EXAMPLES, and the inputs are recorded. A full treatment is in `doc/comparisons/PCD-vs-SpecLang.md`. It also covers the successors of SpecLang and the question of a revival.
+
 **AWS Kiro and Spec-Driven Development (Industry, 2025)**
 At AWS re:Invent 2025, Amazon CTO Werner Vogels dedicated his final keynote to spec-driven development as the answer to what he called *verification debt*—the gap between AI code generation speed and human comprehension speed. AWS engineer Clare Liguori demonstrated Kiro, an IDE built around writing specifications before AI generates code, reporting roughly a 2× improvement in shipping time over unstructured AI coding. Vogels explicitly positioned specifications against "vibe coding," citing Dijkstra's formal specifications and the Apollo Guidance System as historical precedents \[Vogels2025\].
 
@@ -2048,6 +2055,7 @@ throughout the tooling and documentation.
 | Model-Driven Architecture (MDA) | Platform-independent model in a modelling language | No | No | No | Partial (platform mappings) |
 | Language workbenches (JetBrains MPS) | Domain code; developers write language and generator | Optional (agent access since 2026) | No | No | No |
 | LLM code generation | Prompts + code | Yes | No | **Prohibited** | No |
+| SpecLang (GitHub Next, 2023) | Structured natural-language spec | Yes | No | No | No (React Native in the prototype) |
 | AWS Kiro | IDE-guided spec | Yes | No | No | No |
 | Codeplain / Plain | Structured natural-language spec (Plain) | Yes (hosted renderer) | No | No | No |
 | Thoughtworks SPDD | Structured prompt (REASONS Canvas) | Yes | No | No | No |
@@ -2061,7 +2069,7 @@ throughout the tooling and documentation.
 
 ### What Is Genuinely Novel
 
-The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). The same applies to a platform mapping that is separate from the description and can be exchanged (see Model-Driven Architecture above). They are not part of this claim. Structured natural language as the source and a tool that is specified in its own format are older as well (see Codeplain above). Items 1 and 5 below therefore belong to the claim only in combination with the other items.
+The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). The same applies to a platform mapping that is separate from the description and can be exchanged (see Model-Driven Architecture above). They are not part of this claim. Structured natural language as the source is older as well (see SpecLang and Codeplain above). So is a tool that is specified in its own format (see Codeplain above). Items 1 and 5 below therefore belong to the claim only in combination with the other items.
 
 The combination that does not exist elsewhere:
 
@@ -3264,6 +3272,12 @@ comparison report. This is itself a candidate for specification under PCD
 
 - \[JetBrains2026\] JetBrains, *"MPS 2026.1 Has Been Released!"*, The JetBrains Blog, 14 July 2026. https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/
 
+- \[SpecLang2023\] Johan Rosenkilde, Russell Horton, Krzysztof Cieślak and Jonathan Carter, *"SpecLang"*, GitHub Next, November 2023. https://githubnext.com/projects/speclang/
+
+- \[GitHubNext2024\] GitHub Next, *"Origins of Copilot Workspace"*, April 2024. https://github.com/githubnext/copilot-workspace-user-manual/blob/main/origins.md
+
+- \[Syme2025\] Don Syme, Edward Aftandilian, Jonathan Carter et al., *"Extract, Edit, Apply"*, GitHub Next Technical Report GHN-TR-1002, March 2025. https://github.com/githubnext/eea/blob/main/docs/report.md
+
 - \[Sawers2026\] Paul Sawers, *"Code should be regenerated, not maintained: Codeplain makes the case for spec-driven development"*, The New Stack, 25 June 2026. Language: https://plainlang.org
 
 - \[Codeplain2024\] Codeplain, *plain2code client*, source repository (MIT licence). First specifications in Plain in commit `ef49be63ad88`, 14 May 2024. Commit history read on 26 December 2026. https://github.com/Codeplain-ai/codeplain
@@ -3655,6 +3669,7 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.6 | 2026-12-26 | A.12: SpecLang (GitHub Next, industry research, 2023) added to *Closest Existing Approaches* (before AWS Kiro) and to *Comparative Summary*. The entry records that SpecLang had the structured source in natural language and the secondary role of the code first, and it derives the differences from what happens to a gap in the specification. It takes up the question of GitHub Next about stability after a change and gives the answer of PCD. *What Is Genuinely Novel* names SpecLang beside Codeplain for item 1. New references \[SpecLang2023\], \[GitHubNext2024\] and \[Syme2025\]. Full treatment in the new `doc/comparisons/PCD-vs-SpecLang.md`, with the reasons for the end of the project as far as they are documented, its successors, and the question of a revival. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.6. |
 | 0.5.5 | 2026-12-26 | A.12: five entries added to *Closest Existing Approaches* and to *Comparative Summary*. Two are predecessors, placed after Intentional Programming: Model-Driven Architecture (MDA, Object Management Group, 2001) and language workbenches (JetBrains MPS). The MDA entry records that MDA had the separate platform mapping first, the role that deployment templates have in PCD, and derives the differences from what applies the mapping: a program in MDA, a language model in PCD. Three are contemporary methods whose comparison documents existed without an entry here: Codeplain (after AWS Kiro), the Elephant-Goldfish Model and the Liatrio workflow (after HDAE). *What Is Genuinely Novel* also excludes the separate platform mapping from the claim, and it limits items 1 and 5, structured natural language as the source and self-hosting, to the combination, because the commit history of the Codeplain client starts in May 2024 with specifications in Plain, one of them for the client itself. *Strategic Priorities*: the paragraph on publication says that the repository is public. New references \[OMG2003\], \[Whittle2014\], \[JetBrains2026\], \[Sawers2026\], \[Codeplain2024\], \[Suchy2026\] and \[Liatrio2025\]. Full treatment of MDA and language workbenches in the new `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`; the Intentional Programming comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.5. |
 | 0.5.4 | 2026-12-26 | A.12: Intentional Programming (IP, Charles Simonyi, Microsoft Research and Intentional Software, 1995 to 2017) added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. IP is a predecessor without AI: domain experts write the source, programmers write a generator for each domain, and generated code is disposable. The entry records the three ideas that PCD shares with IP and derives the differences from the translator: IP relies on the generator, PCD checks each output. *What Is Genuinely Novel* excludes the three shared ideas from the claim. New references \[Simonyi1995\] and \[Simonyi2006\]. Full treatment in the new `doc/comparisons/PCD-vs-Intentional-Programming.md`. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version and Date brought forward per D-5; README status line to 0.5.4. |
 | 0.5.3 | 2026-11-25 | Hints for mcp-go, release 1 of library v1.6.0. The label of a hints file is its `Version:` field and, when it has one, its `Release:` field: `Release` counts the changes of the file since the library version was last set, and `scripts/check-version-bump.sh` reads both. New in the hints: a Debian section (source format `3.0 (quilt)`, the vendor tarball as component tarball `<source>_<version>.orig-vendor.tar.xz`, which dpkg-source unpacks into `vendor/`), `make clean` removes `vendor/`, and two gotchas: `server.WithRecovery()` writes nothing to standard error, and the Go package `regexp` refuses a repeat count above 1000. Translation procedure: the `Spec-SHA256:` field of a report is a plain line, the form that `pcd-lint check-report=true` (RULE-18) looks for; two translation reports had written it as a table row. Follow-on: `make skills`, `make spec`, pcd-translate 0.3.3, pcd-skills packaging 0.5.3. |

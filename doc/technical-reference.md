@@ -1,7 +1,7 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.5
+**Version:** 0.5.6
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2026-12-26
 **License:** CC-BY-4.0
@@ -1111,6 +1111,18 @@ deterministic generator translates it. A deployment template could select such
 a language as its target; this has not been tried. Full treatment of both in
 `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`.
 
+SpecLang (GitHub Next, 2023) was a research prototype in which a structured
+text in natural language is the source, a language model compiles it, and the
+generated code is secondary. PCD shares this view, and SpecLang had it first.
+The prototype generated mobile apps with React Native, and neither the tool
+nor its source code was released. In SpecLang the model fills the gaps of the
+specification; in PCD the author closes them before the translation, and tests
+check the output. GitHub Next later asked whether such a compiler is stable
+when the specification changes, and it continued with a design that keeps the
+code. In PCD the code may differ after a change, and every output has to pass
+tests that are written from the same EXAMPLES. Full treatment in
+`doc/comparisons/PCD-vs-SpecLang.md`.
+
 AWS Kiro (2025) is a proprietary, IDE-integrated, AWS-hosted product built
 around writing specifications before AI generates code. It does not define a
 portable, lintable specification format, has no deployment template abstraction,
@@ -1249,9 +1261,9 @@ verification as optional and pluggable; regulated-domain certification as a
 design goal from the start; and self-hosting from the first artifact. The
 three ideas that PCD shares with Intentional Programming and the separate
 platform mapping of Model-Driven Architecture are not part of this claim.
-Structured natural language as the source and a tool that is specified in its
-own format are older as well (Codeplain). They belong to the claim only in
-combination with the other items.
+Structured natural language as the source (SpecLang, Codeplain) and a tool that
+is specified in its own format (Codeplain) are older as well. They belong to
+the claim only in combination with the other items.
 
 ---
 
@@ -1507,6 +1519,14 @@ ends over the same engine behaviour.
   DOI: 10.1109/MS.2013.65.
 - JetBrains2026: JetBrains, "MPS 2026.1 Has Been Released!". The JetBrains
   Blog, 14 July 2026. https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/
+- SpecLang2023: Johan Rosenkilde, Russell Horton, Krzysztof Cieślak and
+  Jonathan Carter, "SpecLang". GitHub Next, November 2023.
+  https://githubnext.com/projects/speclang/
+- GitHubNext2024: GitHub Next, "Origins of Copilot Workspace". April 2024.
+  https://github.com/githubnext/copilot-workspace-user-manual/blob/main/origins.md
+- Syme2025: Don Syme et al., "Extract, Edit, Apply". GitHub Next Technical
+  Report GHN-TR-1002, March 2025.
+  https://github.com/githubnext/eea/blob/main/docs/report.md
 - Sawers2026: Paul Sawers, "Code should be regenerated, not maintained:
   Codeplain makes the case for spec-driven development". The New Stack,
   25 June 2026. Language: https://plainlang.org
