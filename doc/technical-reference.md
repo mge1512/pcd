@@ -1,7 +1,7 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.7
+**Version:** 0.5.8
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2026-12-26
 **License:** CC-BY-4.0
@@ -1264,6 +1264,18 @@ in the low cost of adoption in any repository, in a stop rule for unverified
 requirements, and in a check of the changed files against the plan. Full
 treatment in `doc/comparisons/PCD-vs-Liatrio.md`.
 
+PDD Kit (GitHub Next and Microsoft Research, 2026) gives a coding agent the
+procedures and the tools to prove that code meets a formal specification. A
+person answers questions and approves a plan. The agent writes contracts on the
+functions, and a proof tool checks the code. The tool is Lean, Verus, Pulse or
+Gobra, depending on the language. TypeScript is translated to Lean, and Lean
+is the default for a new project without a stated language. PDD Kit proves
+code against a specification; PCD generates code from a specification. PDD Kit
+is ahead in the strength of its evidence and in tests of the specification
+itself. The verified path of PCD (section 15) proves a separate model, while
+PDD Kit proves the code that is shipped. Full treatment in
+`doc/comparisons/PCD-vs-PDD-Kit.md`.
+
 What is genuinely novel: natural language as the translator artifact (structured
 Markdown, not a programming language or formal language); deployment templates
 as a first-class concept (target language is not a human decision); formal
@@ -1549,6 +1561,8 @@ ends over the same engine behaviour.
 - Suchy2026: Brian Suchy et al., "Introducing the Elephant-Goldfish Model
   plugin". Google Open Source Blog, 22 October 2026.
   Project: https://github.com/google/elephant-goldfish-model
+- PDDKit2026: GitHub Next and Microsoft Research, PDD Kit, source repository.
+  Release 0.0.20, 26 December 2026. https://github.com/githubnext/pdd-kit
 - Liatrio2025: Liatrio, Spec-Driven Development workflow. First release
   October 2025. https://github.com/liatrio-labs/spec-driven-workflow
 - REUSE: FSFE REUSE Specification v3.3 — standardised method for declaring
