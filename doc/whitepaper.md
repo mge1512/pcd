@@ -2,7 +2,7 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.6
+**Version:** 0.5.7
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2026-12-26
 
@@ -1961,8 +1961,13 @@ Generates code from freeform natural language prompts. Widely adopted for produc
 **Correct-by-Construction Synthesis (Research)**
 Academic research into automatically synthesising programs from formal specifications exists under labels including "program synthesis", "correct-by-construction development", and "specification-carrying code." Active research groups at MIT, CMU, and several European universities. Key differences: research prototypes, not productised; require formal specification languages (not natural language); no deployment template concept; no pathway to regulated-domain certification.
 
+**Marsha, Alan Technologies (Open source, 2023 and 2026)**
+Marsha is an open-source compiler for natural language. A definition consists of a typed declaration, a description in English and a list of examples, in a syntax that resembles Markdown. A language model writes tests from the definition and then code that has to pass them. The first prototype dates from May 2023. The project paused in November 2023 and resumed in September 2026 \[Marsha2023\]. Marsha generated Python only until 16 December 2026, when Rust and TypeScript were added. Its documentation still describes Python as the single target. In the form of the source Marsha is the nearest neighbour of PCD in this list, and it had that form first. The typed declaration, the description and the examples correspond to TYPES, BEHAVIOR and EXAMPLES.
+
+Key differences from Post-Coding Development: what a definition describes. A Marsha definition describes functions, and the result is a module with its tests. A PCD specification describes a component with interfaces, invariants, ordered steps and deployment, and the result includes packages, documentation and reports. Stated as one sentence: Marsha specifies functions; PCD specifies components. The compiler of Marsha prints an ambiguity as a warning and continues, while PCD asks the author to close it before the translation. Marsha keeps no record of the inputs, and it installs unpinned dependencies during the compilation. Marsha is ahead as a compiler that runs with one command. It also measures a success rate over repeated runs, and it records decisions in a fixed form. A full treatment is in `doc/comparisons/PCD-vs-Marsha.md`.
+
 **SpecLang, GitHub Next (Industry research, 2023)**
-SpecLang was a research prototype of GitHub Next, published in November 2023 and archived since. Its source is a structured text in natural language that the developer maintains. A language model compiles the text, and the generated code is secondary \[SpecLang2023\]. PCD has the same kind of source and the same view of the code, and SpecLang had both first. The prototype generated mobile apps with React Native. Neither the tool nor its source code was released \[Syme2025\].
+SpecLang was a research prototype of GitHub Next, published in November 2023 and archived since. Its source is a structured text in natural language that the developer maintains. A language model compiles the text, and the generated code is secondary \[SpecLang2023\]. PCD has the same kind of source and the same view of the code, and SpecLang had both before PCD. The prototype generated mobile apps with React Native. Neither the tool nor its source code was released \[Syme2025\].
 
 Key differences from Post-Coding Development: what happens to a gap in the specification. SpecLang lets the model fill it and shows the running app, and the developer adds detail where the choice was wrong. PCD looks for gaps before the translation with a linter, an interview and a review, and it tests the output against the EXAMPLES. Stated as one sentence: in SpecLang the model fills the gaps of the specification; in PCD the author closes them before the translation. PCD also selects the target in a template and records the inputs of each translation. SpecLang is ahead in immediate feedback, in an easy start and in a notation for user interfaces.
 
@@ -2055,6 +2060,7 @@ throughout the tooling and documentation.
 | Model-Driven Architecture (MDA) | Platform-independent model in a modelling language | No | No | No | Partial (platform mappings) |
 | Language workbenches (JetBrains MPS) | Domain code; developers write language and generator | Optional (agent access since 2026) | No | No | No |
 | LLM code generation | Prompts + code | Yes | No | **Prohibited** | No |
+| Marsha (2023, resumed 2026) | Typed declaration, description and examples per function | Yes | No | No | No (Python only until December 2026) |
 | SpecLang (GitHub Next, 2023) | Structured natural-language spec | Yes | No | No | No (React Native in the prototype) |
 | AWS Kiro | IDE-guided spec | Yes | No | No | No |
 | Codeplain / Plain | Structured natural-language spec (Plain) | Yes (hosted renderer) | No | No | No |
@@ -2069,7 +2075,7 @@ throughout the tooling and documentation.
 
 ### What Is Genuinely Novel
 
-The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). The same applies to a platform mapping that is separate from the description and can be exchanged (see Model-Driven Architecture above). They are not part of this claim. Structured natural language as the source is older as well (see SpecLang and Codeplain above). So is a tool that is specified in its own format (see Codeplain above). Items 1 and 5 below therefore belong to the claim only in combination with the other items.
+The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). The same applies to a platform mapping that is separate from the description and can be exchanged (see Model-Driven Architecture above). They are not part of this claim. Structured natural language as the source is older as well (see Marsha, SpecLang and Codeplain above). So is a tool that is specified in its own format (see Codeplain above). Items 1 and 5 below therefore belong to the claim only in combination with the other items.
 
 The combination that does not exist elsewhere:
 
@@ -3272,6 +3278,8 @@ comparison report. This is itself a candidate for specification under PCD
 
 - \[JetBrains2026\] JetBrains, *"MPS 2026.1 Has Been Released!"*, The JetBrains Blog, 14 July 2026. https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/
 
+- \[Marsha2023\] Alan Technologies, *Marsha*, source repository (MIT licence). First compiler prototype in commit `29784e3`, 31 May 2023. Read at commit `4ec0fba` of 24 December 2026. https://github.com/alantech/marsha
+
 - \[SpecLang2023\] Johan Rosenkilde, Russell Horton, Krzysztof Cieślak and Jonathan Carter, *"SpecLang"*, GitHub Next, November 2023. https://githubnext.com/projects/speclang/
 
 - \[GitHubNext2024\] GitHub Next, *"Origins of Copilot Workspace"*, April 2024. https://github.com/githubnext/copilot-workspace-user-manual/blob/main/origins.md
@@ -3669,6 +3677,7 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.7 | 2026-12-26 | A.12: Marsha (Alan Technologies, open source, 2023 and 2026) added to *Closest Existing Approaches* (before SpecLang) and to *Comparative Summary*. The entry records that Marsha had typed declarations, descriptions and examples with generated tests first, that it generated Python only until 16 December 2026, and that its unit is the function where the unit of PCD is the component. *What Is Genuinely Novel* names Marsha beside SpecLang and Codeplain for item 1. New reference \[Marsha2023\]. Full treatment in the new `doc/comparisons/PCD-vs-Marsha.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.7. |
 | 0.5.6 | 2026-12-26 | A.12: SpecLang (GitHub Next, industry research, 2023) added to *Closest Existing Approaches* (before AWS Kiro) and to *Comparative Summary*. The entry records that SpecLang had the structured source in natural language and the secondary role of the code first, and it derives the differences from what happens to a gap in the specification. It takes up the question of GitHub Next about stability after a change and gives the answer of PCD. *What Is Genuinely Novel* names SpecLang beside Codeplain for item 1. New references \[SpecLang2023\], \[GitHubNext2024\] and \[Syme2025\]. Full treatment in the new `doc/comparisons/PCD-vs-SpecLang.md`, with the reasons for the end of the project as far as they are documented, its successors, and the question of a revival. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.6. |
 | 0.5.5 | 2026-12-26 | A.12: five entries added to *Closest Existing Approaches* and to *Comparative Summary*. Two are predecessors, placed after Intentional Programming: Model-Driven Architecture (MDA, Object Management Group, 2001) and language workbenches (JetBrains MPS). The MDA entry records that MDA had the separate platform mapping first, the role that deployment templates have in PCD, and derives the differences from what applies the mapping: a program in MDA, a language model in PCD. Three are contemporary methods whose comparison documents existed without an entry here: Codeplain (after AWS Kiro), the Elephant-Goldfish Model and the Liatrio workflow (after HDAE). *What Is Genuinely Novel* also excludes the separate platform mapping from the claim, and it limits items 1 and 5, structured natural language as the source and self-hosting, to the combination, because the commit history of the Codeplain client starts in May 2024 with specifications in Plain, one of them for the client itself. *Strategic Priorities*: the paragraph on publication says that the repository is public. New references \[OMG2003\], \[Whittle2014\], \[JetBrains2026\], \[Sawers2026\], \[Codeplain2024\], \[Suchy2026\] and \[Liatrio2025\]. Full treatment of MDA and language workbenches in the new `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`; the Intentional Programming comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.5. |
 | 0.5.4 | 2026-12-26 | A.12: Intentional Programming (IP, Charles Simonyi, Microsoft Research and Intentional Software, 1995 to 2017) added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. IP is a predecessor without AI: domain experts write the source, programmers write a generator for each domain, and generated code is disposable. The entry records the three ideas that PCD shares with IP and derives the differences from the translator: IP relies on the generator, PCD checks each output. *What Is Genuinely Novel* excludes the three shared ideas from the claim. New references \[Simonyi1995\] and \[Simonyi2006\]. Full treatment in the new `doc/comparisons/PCD-vs-Intentional-Programming.md`. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version and Date brought forward per D-5; README status line to 0.5.4. |
