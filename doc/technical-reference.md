@@ -1,9 +1,9 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.2
+**Version:** 0.5.4
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-11-25
+**Date:** 2026-12-26
 **License:** CC-BY-4.0
 
 This document explains the architectural and process decisions behind the
@@ -1071,6 +1071,24 @@ as the translator so domain experts author the translator artifact. Dafny compil
 verified code to multiple targets and is accessible without a formal methods
 background; it is a candidate meta-language within PCD, not a competing paradigm.
 
+Intentional Programming (IP, Charles Simonyi, Microsoft Research and
+Intentional Software, 1995 to 2017) is a predecessor that uses no AI. Domain
+experts maintain the source, a structured tree that is displayed in the
+notation of their domain. Programmers write a generator for that domain. The
+generator produces code in C#, Java or another language, and it runs again
+after a change. PCD shares three ideas with IP, and IP had them first: the
+domain expert writes the source, generated code is disposable output, and the
+source names no programming language. The difference is the translator. An IP
+generator is a program for one domain. It gives the same output for the same
+input, and it can be verified once. PCD uses a language model that reads
+constrained natural language. No generator has to be written for a domain,
+and the evidence has to be produced in every run. IP relies on the generator;
+PCD checks each output. The other differences concern the source. The tree of
+IP can only be read with its workbench, while a PCD specification is a text
+file, and its hash is embedded in every artefact. The deterministic emission
+of TYPE tables (section 21) applies the design of IP to data contracts. Full
+treatment in `doc/comparisons/PCD-vs-Intentional-Programming.md`.
+
 AWS Kiro (2025) is a proprietary, IDE-integrated, AWS-hosted product built
 around writing specifications before AI generates code. It does not define a
 portable, lintable specification format, has no deployment template abstraction,
@@ -1167,7 +1185,9 @@ What is genuinely novel: natural language as the translator artifact (structured
 Markdown, not a programming language or formal language); deployment templates
 as a first-class concept (target language is not a human decision); formal
 verification as optional and pluggable; regulated-domain certification as a
-design goal from the start; and self-hosting from the first artifact.
+design goal from the start; and self-hosting from the first artifact. The
+three ideas that PCD shares with Intentional Programming are not part of this
+claim.
 
 ---
 
@@ -1410,6 +1430,12 @@ ends over the same engine behaviour.
   That Runs Linux Userspace through Human-Directed Agentic Engineering".
   Technical report, Zenodo, October 2026. DOI: 10.5281/zenodo.23682548.
   Skills: https://github.com/gmkurtzer/hdae
+- Simonyi1995: Charles Simonyi, "The Death of Computer Languages, The Birth of
+  Intentional Programming". Technical report MSR-TR-95-52, Microsoft Research,
+  September 1995. https://www.microsoft.com/en-us/research/?p=152221
+- Simonyi2006: Charles Simonyi, Magnus Christerson and Shane Clifford,
+  "Intentional Software". Proceedings of OOPSLA 2006, pages 451-464.
+  DOI: 10.1145/1167473.1167511.
 - REUSE: FSFE REUSE Specification v3.3 — standardised method for declaring
   copyright and licensing in software projects using SPDX identifiers.
   https://reuse.software/
