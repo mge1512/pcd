@@ -1122,14 +1122,14 @@ artefact, code is generated from it again and is not maintained by hand, and a
 defect is corrected in the specification. Its open-source language Plain
 structures natural language into tiers, and a hosted, proprietary renderer
 generates the code. The commit history of its client contains specifications
-in Plain since May 2024, which is before the first draft of PCD. PCD differs
-in evidence and in independence from a provider. It records a hash of every
-translation input and embeds the specification hash in every artefact. Its
-complete pipeline can run on infrastructure of the user's choice. Technology
-choices stay out of the specification, and a second model can write the
-independent tests. Codeplain is ahead in guided authoring, in named customers
-and in commercial backing. Full treatment in
-`doc/comparisons/PCD-vs-Codeplain-Plain.md`.
+in Plain since May 2024, one of them for the client itself. That is before
+the first draft of PCD. PCD differs in evidence and in independence from a
+provider. It records a hash of every translation input and embeds the
+specification hash in every artefact. Its complete pipeline can run on
+infrastructure of the user's choice. Technology choices stay out of the
+specification, and a second model can write the independent tests. Codeplain
+is ahead in guided authoring, in named customers and in commercial backing.
+Full treatment in `doc/comparisons/PCD-vs-Codeplain-Plain.md`.
 
 AI Unified Process (AIUP, 2026) is Simon Martinelli's spec-driven, AI-native
 methodology inspired by the Rational Unified Process. It uses Use Case
@@ -1249,8 +1249,9 @@ verification as optional and pluggable; regulated-domain certification as a
 design goal from the start; and self-hosting from the first artifact. The
 three ideas that PCD shares with Intentional Programming and the separate
 platform mapping of Model-Driven Architecture are not part of this claim.
-Structured natural language as the source is older as well (Codeplain). It
-belongs to the claim only in combination with the other items.
+Structured natural language as the source and a tool that is specified in its
+own format are older as well (Codeplain). They belong to the claim only in
+combination with the other items.
 
 ---
 
