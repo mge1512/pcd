@@ -48,12 +48,12 @@ code are proven with its own tools, and the proofs run with every commit.
 
 ### 2.2 The procedure
 
-1. Settle the intent. The agent reads the code, the tests, the documents
-   and the history. It asks the person only about behavior that these sources
-   leave open. Each question compares the options on one example, and the plan
+1. Settle the intent. The agent reads the code, the tests, the documents and
+   the history. It asks the person only about behavior that these sources leave
+   open. Each question compares the options on one example, and the plan
    records the options and the answer.
-2. Write the plan and the contracts. The plan is a Markdown file. It
-   states each promise of an operation as one plain sentence, shows the formal
+2. Write the plan and the contracts. The plan is a Markdown file. It states
+   each promise of an operation as one plain sentence, shows the formal
    contract for it, and lists scenarios with Given, When and Then. The
    contracts are written on the functions in the source code.
 3. Test the specification. Small examples are proven from the contracts
@@ -64,10 +64,10 @@ code are proven with its own tools, and the proofs run with every commit.
    model families have to approve the specification in the same round.
 4. Approve the plan. The person reviews the plan and asks for the proof. Without
    that request no proof starts.
-5. Prove the code. The agent completes the code and the proof. Two more agents from
-   other model families look for behavior that the proof lets through. A wrong
-   specification goes back to the person. It may not be weakened to make a
-   proof pass.
+5. Prove the code. The agent completes the code and the proof. Two more agents
+   from other model families look for behavior that the proof lets through. A
+   wrong specification goes back to the person. It may not be weakened to make
+   a proof pass.
 6. Keep the proof. It is added to the build and to the CI. The report sorts
    the claims into four classes: proven, tested, trusted and not applicable.
 
