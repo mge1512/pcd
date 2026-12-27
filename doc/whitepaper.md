@@ -2,9 +2,9 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.8
+**Version:** 0.5.9
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-12-26
+**Date:** 2026-12-27
 
 ---
 
@@ -877,7 +877,7 @@ ERRORS or whose STEPS include `on failure →` exits.
 
 ## A.2 Complete Example: Account Transfer (Specification → Lean 4 → Go)
 
-**Note:** This example shows the optional formal verification path (using Lean 4 as meta-language). Teams can also choose direct code generation (Specification → Go) for faster iteration. Target language (Go) is derived from the `backend-service` deployment template, not declared by the spec author.
+**Note:** This example shows the optional formal verification path (using Lean 4 as meta-language). Teams can also choose direct code generation (Specification → Go) for faster iteration. Target language (Go) is derived from the `backend-service` deployment template, not declared by the spec author. The proof in this example is not finished. *Status of the Proof* at the end of the example lists what is shown and what is open.
 
 ### Specification (Human-Authored Markdown)
 
@@ -1005,11 +1005,11 @@ type Account struct {
 }
 
 // Transfer moves amount from one account to another.
-// Preconditions (verified via Lean 4):
+// Preconditions (checked at run time, a violation returns an error):
 //   - from.ID != to.ID
 //   - amount > 0
 //   - from.Balance >= amount
-// Postconditions (proven):
+// Postconditions (required by the specification, not proven for this code):
 //   - total balance unchanged
 //   - all balances >= 0
 func Transfer(from, to *Account, amount int64) error {
@@ -1035,12 +1035,12 @@ audit_bundle/
 ├── specification/
 │   └── account_transfer.md          # Human-reviewable specification
 ├── meta_language/                   # Optional: verified path only
-│   └── transfer.lean                # Lean 4 formal model with proofs
+│   └── transfer.lean                # Lean 4 formal model, one theorem open
 ├── generated/
 │   └── transfer.go                  # Deployment code (Go, from backend-service template)
 ├── proofs/                          # Optional: verified path only
-│   ├── conservation.proof           # Proof of balance conservation
-│   └── non_negative.proof           # Proof of non-negative balances
+│   ├── conservation.proof           # Proof of balance conservation (open, see below)
+│   └── non_negative.proof           # Proof of non-negative balances (by the type Nat)
 ├── translation_report/
 │   ├── TRANSLATION_REPORT.md        # AI translator self-evaluation
 │   └── translation-workflow.pikchr  # Pikchr workflow diagram (renders to SVG)
@@ -1091,7 +1091,7 @@ See Appendix A.18 for the second-agent test generation approach.
     "type": "lean4",
     "version": "4.12.0",
     "proof_obligations": 2,
-    "proofs_discharged": 2,
+    "proofs_discharged": 1,
     "proofs_manual": 0
   },
   "code_generation": {
@@ -1106,6 +1106,30 @@ See Appendix A.18 for the second-agent test generation approach.
   }
 }
 ```
+
+### Status of the Proof
+
+The proof in this example is not finished. The specification requires formal
+proofs, so the audit bundle above is incomplete.
+
+| Obligation | Lean 4 model | Go code |
+|------------|--------------|---------|
+| All balances >= 0 | True by construction: `balance` has the type `Nat` | Not proven, and false after an overflow |
+| Total balance unchanged | Open: the theorem ends with `sorry` | Not proven, and false after an overflow |
+
+`metadata.json` therefore counts one of two obligations as discharged. In Lean,
+`sorry` takes the place of a missing proof. Lean reports it as a warning and not
+as an error, so a run without errors does not show that a theorem is proven.
+The Lean listing is not complete either: the definitions of `updateBalance` and
+`totalBalance` are missing, so Lean cannot check it in this form.
+
+A finished proof would cover the Lean model only. The example names no tool for
+the step from Lean 4 to Go, and the number types differ. `Nat` has no negative
+values and no upper limit; `int64` has both. If the new balance of the receiver
+exceeds that limit, `to.Balance += amount` overflows. `Transfer` then returns no
+error and leaves a negative balance. The specification does not mention this
+case. In PCD the correction starts there: the specification gets an error code
+for the case, and the model and the code are generated again.
 
 ---
 
@@ -3685,6 +3709,7 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.9 | 2026-12-27 | A.2: correction of the proof status in the account transfer example. The comments in the Go listing called the postconditions proven, and `metadata.json` counted two of two obligations as discharged, although the Lean theorem on the total balance ends with `sorry`. Both statements date from 0.3.7, the first version in this repository. The comments now say that the code checks the preconditions at run time and that the postconditions are not proven for it, and `metadata.json` counts one of two. The comments in the audit bundle say the same. New subsection *Status of the Proof*: what the Lean model shows, what is open, and why a finished proof would not cover the Go code. The reason given there is an overflow of `int64`: it leaves a negative balance, and the specification of the example does not mention it. The specification, the Lean listing and the Go code itself are unchanged. `doc/comparisons/PCD-vs-PDD-Kit.md` is adjusted. Header Version brought forward per D-5; README status line to 0.5.9. |
 | 0.5.8 | 2026-12-26 | A.12: PDD Kit (GitHub Next and Microsoft Research, research, 2026) added to *Closest Existing Approaches* (after Liatrio) and to *Comparative Summary*. The entry records the shared principle of approving a specification, the proof tools with the role of Lean, and the difference between proving code and generating it. It also states that the verified path of PCD proves a separate model and has no finished proof yet. New reference \[PDDKit2026\]. Full treatment in the new `doc/comparisons/PCD-vs-PDD-Kit.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.8. |
 | 0.5.7 | 2026-12-26 | A.12: Marsha (Alan Technologies, open source, 2023 and 2026) added to *Closest Existing Approaches* (before SpecLang) and to *Comparative Summary*. The entry records that Marsha had typed declarations, descriptions and examples with generated tests first, that it generated Python only until 16 December 2026, and that its unit is the function where the unit of PCD is the component. *What Is Genuinely Novel* names Marsha beside SpecLang and Codeplain for item 1. New reference \[Marsha2023\]. Full treatment in the new `doc/comparisons/PCD-vs-Marsha.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.7. |
 | 0.5.6 | 2026-12-26 | A.12: SpecLang (GitHub Next, industry research, 2023) added to *Closest Existing Approaches* (before AWS Kiro) and to *Comparative Summary*. The entry records that SpecLang had the structured source in natural language and the secondary role of the code first, and it derives the differences from what happens to a gap in the specification. It takes up the question of GitHub Next about stability after a change and gives the answer of PCD. *What Is Genuinely Novel* names SpecLang beside Codeplain for item 1. New references \[SpecLang2023\], \[GitHubNext2024\] and \[Syme2025\]. Full treatment in the new `doc/comparisons/PCD-vs-SpecLang.md`, with the reasons for the end of the project as far as they are documented, its successors, and the question of a revival. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.6. |

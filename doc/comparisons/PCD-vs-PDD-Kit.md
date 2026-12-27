@@ -1,7 +1,7 @@
 # PCD vs PDD Kit (Proof-Driven Development)
 
-Version: 2026.12.26.01
-Date:    2026-12-26
+Version: 2026.12.27.01
+Date:    2026-12-27
 Author:  Matthias G. Eckermann <pcd@mailbox.org>
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Status:  Draft, intended for public use
@@ -190,9 +190,9 @@ connect that model to the code.
 The path is also a design so far. The `pcd` repository contains no finished
 proof, and the template `verified-library` is a stub. In the example of
 appendix A.2 the theorem on the total balance ends with `sorry`, so its proof
-is open. The comments in the Go code call the same property proven, and the
-metadata of the example count two discharged proofs. That example has to be
-corrected (section 9).
+is open. The same example shows the gap between model and code. A balance is a
+`Nat` in Lean and an `int64` in Go, so a transfer can overflow in Go and leave
+a negative balance. The Lean model cannot represent that case.
 
 ### 4.3 A proof, or tests
 
@@ -346,8 +346,8 @@ code that PCD generates can be proven where a proof is worth its cost.
 
 ## 9. Follow-up actions (non-normative)
 
-- Correct appendix A.2 of the whitepaper. Finish the proof, or mark the
-  properties as open in the comments of the Go code and in the metadata.
+- Finish the proof on the total balance in appendix A.2 of the whitepaper.
+- Add the overflow of a balance to the specification of the same example.
 - Try the combination of 6.2 with one BEHAVIOR. The transfer of appendix A.2
   in Rust with Verus is a small candidate.
 - Decide whether PCD tests its EXAMPLES by changing the generated code (6.1).
@@ -359,6 +359,11 @@ code that PCD generates can be proven where a proof is worth its cost.
 
 ## Changelog
 
+- 2026.12.27.01 - Adjusted to the correction of appendix A.2 in the whitepaper
+  (row 0.5.9). Section 4.2 no longer reports the wrong statements about the
+  proof. It names the overflow in the Go code as an example of the gap between
+  model and code. The first two follow-up actions now ask for the finished
+  proof and for the missing case in the specification.
 - 2026.12.26.01 - Initial draft. Sources: the `pdd-kit` repository at commit
   74543c6 and the project page, read on 2026-12-26; the kit was not run.
   Statements about PCD were compared with the `pcd` repository at commit
