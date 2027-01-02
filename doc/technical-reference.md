@@ -1,7 +1,7 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.6
+**Version:** 0.5.7
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2026-12-26
 **License:** CC-BY-4.0
@@ -1111,16 +1111,26 @@ deterministic generator translates it. A deployment template could select such
 a language as its target; this has not been tried. Full treatment of both in
 `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`.
 
+Marsha (Alan Technologies, 2023, resumed in 2026) is an open-source compiler
+for natural language. A definition has a typed declaration, a description and
+a list of examples. A language model writes tests from it and then code that
+has to pass them. In the form of the source Marsha is the nearest neighbour of
+PCD, and it had that form first. It generated Python only until 16 December
+2026, when Rust and TypeScript were added. Marsha specifies functions; PCD
+specifies components, with interfaces, invariants, deployment and a record of
+the inputs. Marsha is ahead as a compiler that runs with one command and in a
+measured success rate. Full treatment in `doc/comparisons/PCD-vs-Marsha.md`.
+
 SpecLang (GitHub Next, 2023) was a research prototype in which a structured
 text in natural language is the source, a language model compiles it, and the
-generated code is secondary. PCD shares this view, and SpecLang had it first.
-The prototype generated mobile apps with React Native, and neither the tool
-nor its source code was released. In SpecLang the model fills the gaps of the
-specification; in PCD the author closes them before the translation, and tests
-check the output. GitHub Next later asked whether such a compiler is stable
-when the specification changes, and it continued with a design that keeps the
-code. In PCD the code may differ after a change, and every output has to pass
-tests that are written from the same EXAMPLES. Full treatment in
+generated code is secondary. SpecLang had this view before PCD. The prototype
+generated mobile apps with React Native, and neither the tool nor its source
+code was released. In SpecLang the model fills the gaps of the specification;
+in PCD the author closes them before the translation, and tests check the
+output. GitHub Next later asked whether such a compiler is stable when the
+specification changes, and it continued with a design that keeps the code. In
+PCD the code may differ after a change, and every output has to pass tests
+that are written from the same EXAMPLES. Full treatment in
 `doc/comparisons/PCD-vs-SpecLang.md`.
 
 AWS Kiro (2025) is a proprietary, IDE-integrated, AWS-hosted product built
@@ -1261,9 +1271,9 @@ verification as optional and pluggable; regulated-domain certification as a
 design goal from the start; and self-hosting from the first artifact. The
 three ideas that PCD shares with Intentional Programming and the separate
 platform mapping of Model-Driven Architecture are not part of this claim.
-Structured natural language as the source (SpecLang, Codeplain) and a tool that
-is specified in its own format (Codeplain) are older as well. They belong to
-the claim only in combination with the other items.
+Structured natural language as the source (Marsha, SpecLang, Codeplain) and a
+tool that is specified in its own format (Codeplain) are older as well. They
+belong to the claim only in combination with the other items.
 
 ---
 
@@ -1519,6 +1529,9 @@ ends over the same engine behaviour.
   DOI: 10.1109/MS.2013.65.
 - JetBrains2026: JetBrains, "MPS 2026.1 Has Been Released!". The JetBrains
   Blog, 14 July 2026. https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/
+- Marsha2023: Alan Technologies, Marsha, source repository. First compiler
+  prototype in commit 29784e3, 31 May 2023. Read at commit 4ec0fba of
+  24 December 2026. https://github.com/alantech/marsha
 - SpecLang2023: Johan Rosenkilde, Russell Horton, Krzysztof Cieślak and
   Jonathan Carter, "SpecLang". GitHub Next, November 2023.
   https://githubnext.com/projects/speclang/

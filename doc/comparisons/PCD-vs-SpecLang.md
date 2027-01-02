@@ -1,6 +1,6 @@
 # PCD vs SpecLang (GitHub Next)
 
-Version: 2026.12.26.01
+Version: 2026.12.26.02
 Date:    2026-12-26
 Author:  Matthias G. Eckermann <pcd@mailbox.org>
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -12,10 +12,11 @@ Scope:   doc/comparisons/
 ## 1. Purpose
 
 This is the eighth entry in `doc/comparisons/`. It positions PCD against
-SpecLang, a research prototype of GitHub Next from 2023. SpecLang is the
-earliest entry in this directory in which a language model translates the
-specification. A structured text in natural language is the source of the
-program, the developer maintains that text, and a model compiles it to code.
+SpecLang, a research prototype of GitHub Next from 2023. SpecLang and Marsha,
+the subject of the ninth entry, are the two earliest entries in this directory
+in which a language model translates the specification. In SpecLang a
+structured text in natural language is the source of the program, the
+developer maintains that text, and a model compiles it to code.
 
 The two methods agree on the source. They differ in what happens when the
 source is incomplete. SpecLang lets the model fill the gaps and shows the
@@ -309,12 +310,12 @@ The word can mean three things.
 Continuing the project is an option for GitHub alone. The code was never
 published, and the group now works on the other line (2.6).
 
-Another project of 2023 has been continued in this way. Marsha is a compiler
-for natural language, and its code is open source. The main branch had no
-commit between November 2023 and September 2026. Work then resumed with
-current models. The first additions included a check that warns about ambiguity
-and tests that are generated before the code. The target language became a
-separate layer of the compiler.
+Another project of 2023 has been continued in this way. Marsha, the subject of
+the ninth entry, is a compiler for natural language, and its code is open
+source. The main branch had no commit between November 2023 and September
+2026. Work then resumed with current models. In the first weeks the compiler
+began to write the tests before the code, and the target language became a
+separate layer.
 
 Building SpecLang again is possible as well. The page describes the idea well
 enough for a new implementation, and the models have changed. When the
@@ -387,8 +388,7 @@ evidence.
   for 2026 was read on a page that quotes Epoch AI. SWE-bench measures the
   repair of existing Python code. It does not measure the generation of an app
   from a specification.
-- PDD Kit was read as a project page, and Marsha as a README and a commit
-  history. Neither was tried.
+- PDD Kit was read as a project page and was not tried.
 
 ---
 
@@ -418,8 +418,8 @@ All sources were read on 2026-12-26.
   Real-World GitHub Issues?", arXiv 2310.06770, October 2023, and "SWE-bench
   Verified (Epoch)", benchleader.com, December 2026, which quotes the Epoch AI
   Benchmarking Hub. Used for the figures in 6.1.
-- github.com/alantech/marsha at commit 4ec0fba. README and commit history.
-  Used for 6.1.
+- github.com/alantech/marsha at commit 4ec0fba. Used for 6.1. The ninth entry
+  has the details.
 - github.com/mge1512/pcd at commit 7543b33. Used for the statements about PCD.
   The statement in 4.2 on one specification in three languages is taken from
   the fifth entry.
@@ -436,15 +436,17 @@ All sources were read on 2026-12-26.
 - Write an entry on PDD Kit. A human approves a formal specification and a
   verifier checks the code, which is close to the optional verification path
   of PCD.
-- Write an entry on Marsha. Its typed declarations, descriptions and examples
-  resemble TYPES, BEHAVIOR and EXAMPLES, and it generates tests from the
-  examples.
 - Use the sentence from 3.2 and the paragraph in 6.3 in talks.
 
 ---
 
 ## Changelog
 
+- 2026.12.26.02 - Adjusted to the ninth entry, which covers Marsha. Section 1
+  names Marsha beside SpecLang as the earliest entries that use a language
+  model. The passage on Marsha in 6.1 is corrected: a check of the definition
+  existed in 2023 already. The open point and the follow-up action on Marsha
+  are removed.
 - 2026.12.26.01 - Initial draft. Sources: the texts listed in section 8, read
   on 2026-12-26; the prototype was never released and could not be tried.
   Statements about PCD were compared with the `pcd` repository at commit
