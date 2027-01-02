@@ -1,6 +1,6 @@
 # PCD vs SpecLang (GitHub Next)
 
-Version: 2026.12.26.02
+Version: 2026.12.26.03
 Date:    2026-12-26
 Author:  Matthias G. Eckermann <pcd@mailbox.org>
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -138,10 +138,11 @@ Apply (EEA) generates a temporary specification from existing code, the
 developer edits it, and a model applies the edit to the code. The idea went
 into Copilot Workspace, which had a technical preview from April 2024 and is
 completed. In 2026 the group took up specifications in a formal notation. PDD
-Kit, a prototype for Proof-Driven Development, was published in November 2026
-together with Microsoft Research and is open source. A human approves a formal
-specification, an agent writes code and proof, and a verifier checks them.
-Krzysztof Cieślak belongs to the teams of SpecLang and PDD Kit.
+Kit, the subject of the tenth entry, was published in November 2026 together
+with Microsoft Research and is open source. A person approves the
+specification, an agent writes code and proof, and a proof tool checks them.
+Lean is one of these tools and the default for new projects. Krzysztof Cieślak
+belongs to the teams of SpecLang and PDD Kit.
 
 Outside GitHub the specification stays the source. Codeplain, the subject of
 the first entry, is the nearest successor by design and by people. Johan
@@ -388,7 +389,6 @@ evidence.
   for 2026 was read on a page that quotes Epoch AI. SWE-bench measures the
   repair of existing Python code. It does not measure the generation of an app
   from a specification.
-- PDD Kit was read as a project page and was not tried.
 
 ---
 
@@ -410,7 +410,7 @@ All sources were read on 2026-12-26.
 - Don Syme, "Intent, meet Toolchain", dsyme.net, 2025-09-24, and "Generative
   AI and Changing Inputs", dsyme.net, 2026-01-27. Used for 4.1 and 6.1.
 - GitHub Next, "PDD Kit", githubnext.com/projects/pdd-kit, published in
-  November 2026. Used for 2.6.
+  November 2026. Used for 2.6. The tenth entry has the details.
 - Johan Rosenkilde, profile on github.com, and "*codeplain raises $3M around a
   bet on Phoenix Architecture", blog.codeplain.ai, 2026-06-26. Used for his
   roles in 2.5 and 2.6.
@@ -433,15 +433,15 @@ All sources were read on 2026-12-26.
 - Specify the example of the SpecLang page in PCD and translate it with the
   `gui-tool` template (6.2).
 - Decide whether a watch mode fits the PCD tools.
-- Write an entry on PDD Kit. A human approves a formal specification and a
-  verifier checks the code, which is close to the optional verification path
-  of PCD.
 - Use the sentence from 3.2 and the paragraph in 6.3 in talks.
 
 ---
 
 ## Changelog
 
+- 2026.12.26.03 - Adjusted to the tenth entry, which covers PDD Kit. Section
+  2.6 refers to it and names the role of Lean. The open point and the follow-up
+  action on PDD Kit are removed.
 - 2026.12.26.02 - Adjusted to the ninth entry, which covers Marsha. Section 1
   names Marsha beside SpecLang as the earliest entries that use a language
   model. The passage on Marsha in 6.1 is corrected: a check of the definition

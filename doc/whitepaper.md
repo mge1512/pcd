@@ -2,9 +2,9 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.7
+**Version:** 0.5.9
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-12-26
+**Date:** 2026-12-27
 
 ---
 
@@ -877,7 +877,7 @@ ERRORS or whose STEPS include `on failure →` exits.
 
 ## A.2 Complete Example: Account Transfer (Specification → Lean 4 → Go)
 
-**Note:** This example shows the optional formal verification path (using Lean 4 as meta-language). Teams can also choose direct code generation (Specification → Go) for faster iteration. Target language (Go) is derived from the `backend-service` deployment template, not declared by the spec author.
+**Note:** This example shows the optional formal verification path (using Lean 4 as meta-language). Teams can also choose direct code generation (Specification → Go) for faster iteration. Target language (Go) is derived from the `backend-service` deployment template, not declared by the spec author. The proof in this example is not finished. *Status of the Proof* at the end of the example lists what is shown and what is open.
 
 ### Specification (Human-Authored Markdown)
 
@@ -1005,11 +1005,11 @@ type Account struct {
 }
 
 // Transfer moves amount from one account to another.
-// Preconditions (verified via Lean 4):
+// Preconditions (checked at run time, a violation returns an error):
 //   - from.ID != to.ID
 //   - amount > 0
 //   - from.Balance >= amount
-// Postconditions (proven):
+// Postconditions (required by the specification, not proven for this code):
 //   - total balance unchanged
 //   - all balances >= 0
 func Transfer(from, to *Account, amount int64) error {
@@ -1035,12 +1035,12 @@ audit_bundle/
 ├── specification/
 │   └── account_transfer.md          # Human-reviewable specification
 ├── meta_language/                   # Optional: verified path only
-│   └── transfer.lean                # Lean 4 formal model with proofs
+│   └── transfer.lean                # Lean 4 formal model, one theorem open
 ├── generated/
 │   └── transfer.go                  # Deployment code (Go, from backend-service template)
 ├── proofs/                          # Optional: verified path only
-│   ├── conservation.proof           # Proof of balance conservation
-│   └── non_negative.proof           # Proof of non-negative balances
+│   ├── conservation.proof           # Proof of balance conservation (open, see below)
+│   └── non_negative.proof           # Proof of non-negative balances (by the type Nat)
 ├── translation_report/
 │   ├── TRANSLATION_REPORT.md        # AI translator self-evaluation
 │   └── translation-workflow.pikchr  # Pikchr workflow diagram (renders to SVG)
@@ -1091,7 +1091,7 @@ See Appendix A.18 for the second-agent test generation approach.
     "type": "lean4",
     "version": "4.12.0",
     "proof_obligations": 2,
-    "proofs_discharged": 2,
+    "proofs_discharged": 1,
     "proofs_manual": 0
   },
   "code_generation": {
@@ -1106,6 +1106,30 @@ See Appendix A.18 for the second-agent test generation approach.
   }
 }
 ```
+
+### Status of the Proof
+
+The proof in this example is not finished. The specification requires formal
+proofs, so the audit bundle above is incomplete.
+
+| Obligation | Lean 4 model | Go code |
+|------------|--------------|---------|
+| All balances >= 0 | True by construction: `balance` has the type `Nat` | Not proven, and false after an overflow |
+| Total balance unchanged | Open: the theorem ends with `sorry` | Not proven, and false after an overflow |
+
+`metadata.json` therefore counts one of two obligations as discharged. In Lean,
+`sorry` takes the place of a missing proof. Lean reports it as a warning and not
+as an error, so a run without errors does not show that a theorem is proven.
+The Lean listing is not complete either: the definitions of `updateBalance` and
+`totalBalance` are missing, so Lean cannot check it in this form.
+
+A finished proof would cover the Lean model only. The example names no tool for
+the step from Lean 4 to Go, and the number types differ. `Nat` has no negative
+values and no upper limit; `int64` has both. If the new balance of the receiver
+exceeds that limit, `to.Balance += amount` overflows. `Transfer` then returns no
+error and leaves a negative balance. The specification does not mention this
+case. In PCD the correction starts there: the specification gets an error code
+for the case, and the model and the code are generated again.
 
 ---
 
@@ -2021,6 +2045,11 @@ Liatrio SDD is a workflow in four phases for one engineer who works with an AI c
 
 Key differences from Post-Coding Development: the role of the specification after the implementation. The project calls its documents process artefacts, and the code and the tests are the durable result. In PCD the specification is the durable result. A Liatrio specification covers one command-line flag, one API endpoint or one user story in an existing repository, while a PCD specification covers a complete component. Stated as one sentence: Liatrio SDD governs the task; PCD governs the artefact. Liatrio SDD is ahead in the low cost of adoption in any repository, in a stop rule for unverified requirements, and in a check of the changed files against the plan. In the terms of Birgitta Böckeler, Liatrio SDD is spec-first, EGM is spec-anchored and PCD is spec-as-source. This classification was made for the comparison documents and is not hers. A full treatment is in `doc/comparisons/PCD-vs-Liatrio.md`.
 
+**PDD Kit, GitHub Next and Microsoft Research (Research, 2026)**
+PDD Kit, the Proof-Driven Development Kit, gives a coding agent the procedures and the tools to prove that code meets a formal specification \[PDDKit2026\]. The agent settles the intent with a person and writes a plan with one plain sentence for each promise. It writes the formal contracts on the functions, and after the approval it proves the code. The proof runs in the CI with every later change. The proof tool depends on the language: Lean for code in Lean, Verus for Rust, Pulse for C and C#, Gobra for Go. TypeScript is translated to Lean, and Lean is the default for a new project without a stated language. PCD shares the principle that a person approves the specification and does not have to read all the code.
+
+Key differences from Post-Coding Development: what follows from the approval. PDD Kit keeps the code and proves selected functions for all inputs. PCD generates the complete component from the specification and tests it. Stated as one sentence: PDD Kit proves code against a specification; PCD generates code from a specification. PDD Kit is ahead in the strength of its evidence, in tests of the specification itself, and in an enforced list of assumptions. Its proofs apply to the code that is shipped. The verified path of PCD proves a separate model, and the repository of PCD contains no finished proof yet. The two can be combined, because generated code can be proven in place. This has not been tried. A full treatment is in `doc/comparisons/PCD-vs-PDD-Kit.md`.
+
 **Coding Agents as Normal Technology, Narayanan and Kapoor (Analysis, 2026)**
 This entry is an analysis rather than a methodology, and so does not appear in the comparison table above. On 11 June 2026, Arvind Narayanan and Sayash Kapoor - authors of *AI as Normal Technology* - argued that AI has not displaced software engineers and will not, even in the profession where AI capability and adoption are furthest along. Their model is a *decide-execute-deliver sandwich*, with deep understanding of the codebase, the business, and the environment as a prerequisite for all three layers: AI has compressed the middle, execute layer almost completely, but the two ends resist automation. They marshal the empirical case that writing code was never the bottleneck - studies put coding at 9 to 61 percent of developer time, and the Demirer et al. data show large coding-activity gains attenuating to a 30 percent release increase - and they ground the structural claim in Fred Brooks' forty-year-old distinction between essential and accidental complexity: tooling reduces only the accidental kind, while specifying correct behaviour is the essential kind \[Narayanan2026, Demirer2026, Brooks1986\].
 
@@ -2070,6 +2099,7 @@ throughout the tooling and documentation.
 | Human-Directed Agentic Engineering (HDAE) | Architecture, constraints, executable gates | Yes (bounded agent loops) | No | No | No |
 | Elephant-Goldfish Model (EGM) | Design document for a change, drafted with an agent | Yes (drafting, and review in fresh contexts) | No | No | No |
 | Liatrio SDD | Specification for one piece of work | Yes (one assistant, four phases) | No | No | No |
+| PDD Kit | Answers and approval of a plan; the agent writes the contracts | Yes | Yes (Lean, Verus, Pulse, Gobra; TLA+ for models) | No | No |
 | Program synthesis (research) | Formal spec language | Partial | Yes | No | No |
 | **Post-Coding Development** | **Structured natural language** | **Yes** | **Optional, pluggable** | **Yes (translator target)** | **Yes** |
 
@@ -3292,6 +3322,8 @@ comparison report. This is itself a candidate for specification under PCD
 
 - \[Suchy2026\] Brian Suchy, Jim Quinn, Elise Ewing, Oliver Newth and Dave Rensin, *"Introducing the Elephant-Goldfish Model plugin: scaling design-driven AI software development"*, Google Open Source Blog, 22 October 2026. Project: https://github.com/google/elephant-goldfish-model
 
+- \[PDDKit2026\] GitHub Next and Microsoft Research, *PDD Kit*, source repository (MIT licence), release 0.0.20 of 26 December 2026. Project page published in November 2026: https://githubnext.com/projects/pdd-kit/. Source: https://github.com/githubnext/pdd-kit
+
 - \[Liatrio2025\] Liatrio, *Spec-Driven Development workflow*, first release October 2025, read at version 1.14.3. https://github.com/liatrio-labs/spec-driven-workflow
 
 - \[Narayanan2026\] Arvind Narayanan and Sayash Kapoor, *"Why AI hasn't replaced software engineers, and won't"*, AI as Normal Technology, 11 June 2026. https://www.normaltech.ai/p/why-ai-hasnt-replaced-software-engineers
@@ -3677,6 +3709,8 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.9 | 2026-12-27 | A.2: correction of the proof status in the account transfer example. The comments in the Go listing called the postconditions proven, and `metadata.json` counted two of two obligations as discharged, although the Lean theorem on the total balance ends with `sorry`. Both statements date from 0.3.7, the first version in this repository. The comments now say that the code checks the preconditions at run time and that the postconditions are not proven for it, and `metadata.json` counts one of two. The comments in the audit bundle say the same. New subsection *Status of the Proof*: what the Lean model shows, what is open, and why a finished proof would not cover the Go code. The reason given there is an overflow of `int64`: it leaves a negative balance, and the specification of the example does not mention it. The specification, the Lean listing and the Go code itself are unchanged. `doc/comparisons/PCD-vs-PDD-Kit.md` is adjusted. Header Version brought forward per D-5; README status line to 0.5.9. |
+| 0.5.8 | 2026-12-26 | A.12: PDD Kit (GitHub Next and Microsoft Research, research, 2026) added to *Closest Existing Approaches* (after Liatrio) and to *Comparative Summary*. The entry records the shared principle of approving a specification, the proof tools with the role of Lean, and the difference between proving code and generating it. It also states that the verified path of PCD proves a separate model and has no finished proof yet. New reference \[PDDKit2026\]. Full treatment in the new `doc/comparisons/PCD-vs-PDD-Kit.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.8. |
 | 0.5.7 | 2026-12-26 | A.12: Marsha (Alan Technologies, open source, 2023 and 2026) added to *Closest Existing Approaches* (before SpecLang) and to *Comparative Summary*. The entry records that Marsha had typed declarations, descriptions and examples with generated tests first, that it generated Python only until 16 December 2026, and that its unit is the function where the unit of PCD is the component. *What Is Genuinely Novel* names Marsha beside SpecLang and Codeplain for item 1. New reference \[Marsha2023\]. Full treatment in the new `doc/comparisons/PCD-vs-Marsha.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.7. |
 | 0.5.6 | 2026-12-26 | A.12: SpecLang (GitHub Next, industry research, 2023) added to *Closest Existing Approaches* (before AWS Kiro) and to *Comparative Summary*. The entry records that SpecLang had the structured source in natural language and the secondary role of the code first, and it derives the differences from what happens to a gap in the specification. It takes up the question of GitHub Next about stability after a change and gives the answer of PCD. *What Is Genuinely Novel* names SpecLang beside Codeplain for item 1. New references \[SpecLang2023\], \[GitHubNext2024\] and \[Syme2025\]. Full treatment in the new `doc/comparisons/PCD-vs-SpecLang.md`, with the reasons for the end of the project as far as they are documented, its successors, and the question of a revival. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.6. |
 | 0.5.5 | 2026-12-26 | A.12: five entries added to *Closest Existing Approaches* and to *Comparative Summary*. Two are predecessors, placed after Intentional Programming: Model-Driven Architecture (MDA, Object Management Group, 2001) and language workbenches (JetBrains MPS). The MDA entry records that MDA had the separate platform mapping first, the role that deployment templates have in PCD, and derives the differences from what applies the mapping: a program in MDA, a language model in PCD. Three are contemporary methods whose comparison documents existed without an entry here: Codeplain (after AWS Kiro), the Elephant-Goldfish Model and the Liatrio workflow (after HDAE). *What Is Genuinely Novel* also excludes the separate platform mapping from the claim, and it limits items 1 and 5, structured natural language as the source and self-hosting, to the combination, because the commit history of the Codeplain client starts in May 2024 with specifications in Plain, one of them for the client itself. *Strategic Priorities*: the paragraph on publication says that the repository is public. New references \[OMG2003\], \[Whittle2014\], \[JetBrains2026\], \[Sawers2026\], \[Codeplain2024\], \[Suchy2026\] and \[Liatrio2025\]. Full treatment of MDA and language workbenches in the new `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`; the Intentional Programming comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.5. |
