@@ -2,9 +2,9 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.3
+**Version:** 0.5.4
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-11-25
+**Date:** 2026-12-26
 
 ---
 
@@ -1937,6 +1937,13 @@ Microsoft Research's F* has been used to produce formally verified C code for cr
 **Dafny**
 Microsoft Research's Dafny compiles verified code to multiple target languages. It is accessible enough that some engineers use it without a formal methods background. Key difference: Dafny is still a programming language. Authors write Dafny, not structured natural language. It is a candidate meta-language within this paradigm, not a competing paradigm.
 
+**Intentional Programming, Charles Simonyi (Microsoft Research and Intentional Software, 1995 to 2017)**
+Intentional Programming (IP) is a predecessor of PCD that uses no AI. Simonyi's report of 1995 asks that implementation detail be separable from the intent of a program, and it makes the description of that intent the source \[Simonyi1995\]. The source is a tree that is displayed and edited in several notations; there is no source text. In the later product, domain experts maintain *domain code* in the terms of their domain, programmers write a generator for that domain, and the generator turns the domain code into C#, Java or another language. After a change the generator runs again \[Simonyi2006\]. Microsoft did not release the research system. Simonyi's company Intentional Software developed a commercial product from 2002 on and was acquired by Microsoft in 2017.
+
+PCD shares three ideas with IP: the domain expert writes the source, generated code is disposable output, and the source names no programming language. IP had them first.
+
+Key differences from Post-Coding Development: the translator. An IP generator is a program for one domain. It has to be written before the first component of that domain can be generated. After that it gives the same output for the same input, and it can be verified once. PCD uses a language model that reads constrained natural language. No generator has to be written for a domain, and the evidence has to be produced in every run: recorded inputs, a compile gate, tests written from the EXAMPLES, and optionally an independent test suite from a second model. Stated as one sentence: IP relies on the generator; PCD checks each output. Two further differences concern the source. The tree of IP can only be read with its workbench, while a PCD specification is a text file. PCD embeds the hash of the specification in every artefact; the publications on IP describe versioned storage of the tree and no such link. For one part of a specification PCD has a deterministic generator of its own: TYPE tables are translated to a JSON Schema without a model (technical reference, section 21). IP remains ahead in the deterministic generation of behaviour, in notations that are made for a domain, and in references that survive a rename. A full treatment is in `doc/comparisons/PCD-vs-Intentional-Programming.md`.
+
 **Low-Code / No-Code Platforms**
 OutSystems, Mendix, Appian and similar platforms allow non-programmers to build applications through visual editors. Key differences: domain-specific (primarily CRUD and workflow applications), no formal verification, not applicable to systems programming, embedded, or safety-critical contexts.
 
@@ -2014,6 +2021,7 @@ throughout the tooling and documentation.
 | Quint (Informal Systems) | Typed executable spec language | Yes (companion to AI codegen) | Yes (Apalache model checker) | No | No |
 | F* / HACL* | F* code | No | Yes (dependent types) | Yes (crypto) | No |
 | Dafny | Dafny code | No | Yes (SMT) | No | No |
+| Intentional Programming (1995 to 2017) | Domain code in a structured tree; programmers write a generator per domain | No | No | No | No (target decided in the generator) |
 | LLM code generation | Prompts + code | Yes | No | **Prohibited** | No |
 | AWS Kiro | IDE-guided spec | Yes | No | No | No |
 | Thoughtworks SPDD | Structured prompt (REASONS Canvas) | Yes | No | No | No |
@@ -2024,6 +2032,8 @@ throughout the tooling and documentation.
 | **Post-Coding Development** | **Structured natural language** | **Yes** | **Optional, pluggable** | **Yes (translator target)** | **Yes** |
 
 ### What Is Genuinely Novel
+
+The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). They are not part of this claim.
 
 The combination that does not exist elsewhere:
 
@@ -3216,6 +3226,10 @@ comparison report. This is itself a candidate for specification under PCD
 
 - \[Kurtzer2026\] Gregory M. Kurtzer, *"Ginux: Building an Independent Kernel That Runs Linux Userspace through Human-Directed Agentic Engineering"*, technical report, Zenodo, October 2026. https://doi.org/10.5281/zenodo.23682548 Method skills: https://github.com/gmkurtzer/hdae Case study: https://github.com/gmkurtzer/ginux
 
+- \[Simonyi1995\] Charles Simonyi, *"The Death of Computer Languages, The Birth of Intentional Programming"*, technical report MSR-TR-95-52, Microsoft Research, September 1995. https://www.microsoft.com/en-us/research/?p=152221
+
+- \[Simonyi2006\] Charles Simonyi, Magnus Christerson and Shane Clifford, *"Intentional Software"*, in Proceedings of OOPSLA 2006, ACM, pages 451-464. https://doi.org/10.1145/1167473.1167511
+
 - \[Narayanan2026\] Arvind Narayanan and Sayash Kapoor, *"Why AI hasn't replaced software engineers, and won't"*, AI as Normal Technology, 11 June 2026. https://www.normaltech.ai/p/why-ai-hasnt-replaced-software-engineers
 
 - \[Demirer2026\] Mert Demirer, Leon Musolff and Liyuan Yang, *"Writing Code vs. Shipping Code: Productivity Effects Across Generations of AI Coding Tools"*, NBER Working Paper No. 35275, May 2026. https://www.nber.org/papers/w35275
@@ -3599,6 +3613,7 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.4 | 2026-12-26 | A.12: Intentional Programming (IP, Charles Simonyi, Microsoft Research and Intentional Software, 1995 to 2017) added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. IP is a predecessor without AI: domain experts write the source, programmers write a generator for each domain, and generated code is disposable. The entry records the three ideas that PCD shares with IP and derives the differences from the translator: IP relies on the generator, PCD checks each output. *What Is Genuinely Novel* excludes the three shared ideas from the claim. New references \[Simonyi1995\] and \[Simonyi2006\]. Full treatment in the new `doc/comparisons/PCD-vs-Intentional-Programming.md`. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version and Date brought forward per D-5; README status line to 0.5.4. |
 | 0.5.3 | 2026-11-25 | Hints for mcp-go, release 1 of library v1.6.0. The label of a hints file is its `Version:` field and, when it has one, its `Release:` field: `Release` counts the changes of the file since the library version was last set, and `scripts/check-version-bump.sh` reads both. New in the hints: a Debian section (source format `3.0 (quilt)`, the vendor tarball as component tarball `<source>_<version>.orig-vendor.tar.xz`, which dpkg-source unpacks into `vendor/`), `make clean` removes `vendor/`, and two gotchas: `server.WithRecovery()` writes nothing to standard error, and the Go package `regexp` refuses a repeat count above 1000. Translation procedure: the `Spec-SHA256:` field of a report is a plain line, the form that `pcd-lint check-report=true` (RULE-18) looks for; two translation reports had written it as a table row. Follow-on: `make skills`, `make spec`, pcd-translate 0.3.3, pcd-skills packaging 0.5.3. |
 | 0.5.2 | 2026-11-25 | Hints for mcp-go raised from library v0.46.0 to v1.6.0. The label of the hints file is the library version, so the two move together. v1.6.0 needs Go 1.25.5 or later. The tool handler shape reads arguments with the accessor methods of the request; the former shape indexed a value of type `any` and did not compile. New gotcha: a tool filter runs for every `tools/call` as well as for `tools/list`. New rule for vendored dependencies: `vendor/` is never committed and never part of the source tarball. It goes into `%{name}-%{version}-vendor.tar.xz`, and the Makefile sketch gets a target `vendor` that `build` depends on. Follow-on: `make skills`, pcd-translate 0.3.2, pcd-skills packaging 0.5.2. Open: the specification of mcp-server-pcd still pins v0.46.0. |
 | 0.5.1 | 2026-11-24 | `mcp-server` template 0.3.24: a specification can declare environment variables, command words and tool execution errors. The three rows are `declared-only` (`supported`), so a specification that declares none of them is translated as before. CONFIG-ENV-VARS changes from `forbidden` to `declared-only`: the server reads the environment variables that its specification names, as a further source of settings and credentials. MCP hosts and sandboxes pass values to a server process through its environment; 0.3.23 forbade a server to read them. The list may name the proxy and trust store variables of the platform. New CONFIG-ENV-VARS-OVERRIDE: key=value argument, then environment variable, then preset file, then built-in default. New COMMAND-WORDS: first words that run one command and exit, for example one tool call from a shell; the message for an unknown first word lists them after the transports. New TOOL-EXECUTION-ERRORS: a failure of a tool's own execution that the specification declares is returned as a tool result marked with `isError`, the form that the MCP specification defines for tool execution errors. ERROR-HANDLING names this exception; protocol errors and internal errors stay JSON-RPC error responses, and undeclared failures are handled as before. PRECONDITIONS, POSTCONDITIONS, INVARIANTS, EXECUTION and DEPLOYMENT follow the rows. Four new examples. Finding on the way: `http-transport` had an error exit and no negative example, so the template failed RULE-10 of pcd-lint 0.4.0. The new example `http_bind_error` covers it, and the template now passes. No translation run has used the new rows yet. `make skills` refreshed the template copies in both skills; `pcd-spec` and `pcd-translate` at 0.3.1. pcd-skills packaging at 0.5.1. Header Version and Date brought forward per D-5; README status line to 0.5.1. |
