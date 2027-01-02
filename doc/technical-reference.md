@@ -1,7 +1,7 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.10
+**Version:** 0.5.11
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2027-01-02
 **License:** CC-BY-4.0
@@ -1335,7 +1335,9 @@ model families. The core design claim held in every case.
 concept), a 30B open-weight coder model on local hardware (Ollama), and a small
 frontier model via direct API. The 120B EU-hosted model produced the most complete
 deliverable set of any single run in early testing — validating digital
-sovereignty as a practical option, not just a theoretical one.
+sovereignty as a practical option, not just a theoretical one. The 30B local
+run gave no satisfactory result. Running PCD with local models of this size
+is a goal.
 
 **pcd-lint v0.3.21 regeneration (2026-04-07).** Three approaches tested:
 Haiku fresh (13/17 rules, missing RULE-10/11/12/16), Sonnet incremental (stalled
