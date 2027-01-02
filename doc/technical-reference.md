@@ -1,9 +1,9 @@
 # PCD Technical Reference
 
 **Status:** Draft
-**Version:** 0.5.8
+**Version:** 0.5.10
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-12-26
+**Date:** 2027-01-02
 **License:** CC-BY-4.0
 
 This document explains the architectural and process decisions behind the
@@ -1063,13 +1063,42 @@ backend and an explicit positioning as a companion to AI code generation
 directly, and the Quint spec lives beside the implementation as a verification
 artefact rather than as the durable source from which the implementation is
 regenerated. Quint is a candidate meta-language for PCD's optional verification
-path, not a competing paradigm. F*/HACL* is the closest existing work to PCD's
-verified path:
+path, not a competing paradigm. F*/HACL* was the closest existing work to PCD's
+verified path until 2026:
 HACL* (used in Firefox, the Linux kernel, and WireGuard) was produced from F*
 specifications. The difference is that humans write F* directly; PCD places AI
-as the translator so domain experts author the translator artifact. Dafny compiles
+as the translator so domain experts author the translator artifact. Rattle and
+PDD Kit, both below, are closer now, because both are built for proofs that an
+AI agent writes. Dafny compiles
 verified code to multiple targets and is accessible without a formal methods
 background; it is a candidate meta-language within PCD, not a competing paradigm.
+
+Rattle (Anthropic, research preview, 2026) is a Rust-like language with
+dependent types. Its contracts are written in the proof assistant AnTT, which
+is designed for code that AI agents mostly write. A verified build is proven
+down to an x86 executable. A person reviews the contracts and the
+specifications, and the proof checker checks the proofs. Rattle places the
+human review where PCD places it: on the statement of what the program must
+do. The difference is the language of the reviewed text: a proof language in
+Rattle, constrained natural language in PCD. Stated as one sentence: Rattle
+proves code against contracts in a proof language; PCD tests code against a
+specification in natural language. Rattle is ahead in the strength of its
+evidence. On PCD's verified path a language model translates the Markdown
+specification into a formal contract, and that step is not proven.
+
+Languages designed for coding agents (MoonBit, 2024; Blood, 2026) change the
+programming language so that machines can check, merge and maintain code at
+low cost. The code remains the maintained artefact. PCD starts from the same
+observation: people will not read most generated code. It answers one layer
+higher. The specification is the maintained artefact, and it names no
+language. A deployment template can select a language designed for agents like
+any other language, and PCD requires none. Stated as one sentence: these
+languages adapt the language to the agent; PCD keeps the language replaceable.
+A method that required one particular language would no longer be a layer
+above languages. A language model has also seen little or no code in a new
+language. The ATS2 experiment had that result (section 15). Such a language
+offers a PCD translation a stricter compile gate. That is one criterion for the
+choice of a target language. PCD still depends on no particular language.
 
 Intentional Programming (IP, Charles Simonyi, Microsoft Research and
 Intentional Software, 1995 to 2017) is a predecessor that uses no AI. Domain
@@ -1563,6 +1592,13 @@ ends over the same engine behaviour.
   Project: https://github.com/google/elephant-goldfish-model
 - PDDKit2026: GitHub Next and Microsoft Research, PDD Kit, source repository.
   Release 0.0.20, 26 December 2026. https://github.com/githubnext/pdd-kit
+- Rattle2026: Anthropic, Rattle, source repository. Research preview, initial
+  release 17 December 2026. https://github.com/anthropics/rattle
+- Fei2024: Haoxiang Fei et al., "MoonBit: Explore the Design of an AI-Friendly
+  Programming Language". LLM4Code '24, April 2024.
+  https://llm4code.github.io/assets/pdf/papers/7.pdf
+- Blood2026: Anomaly, Blood, source repository. First public release
+  22 December 2026. https://github.com/anomalyco/blood
 - Liatrio2025: Liatrio, Spec-Driven Development workflow. First release
   October 2025. https://github.com/liatrio-labs/spec-driven-workflow
 - REUSE: FSFE REUSE Specification v3.3 — standardised method for declaring
