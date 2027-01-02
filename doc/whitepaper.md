@@ -2,7 +2,7 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.11
+**Version:** 0.5.12
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2027-01-02
 
@@ -349,6 +349,8 @@ Compiling account_transfer.lean...
 
 Ready for code generation.
 ```
+
+**Note:** The block above is an illustration. It shows the result of a finished proof, which this example does not have yet. *Status of the Proof* in A.2 lists what is shown and what is open.
 
 ### Specification Linting and Validation
 
@@ -1130,6 +1132,14 @@ exceeds that limit, `to.Balance += amount` overflows. `Transfer` then returns no
 error and leaves a negative balance. The specification does not mention this
 case. In PCD the correction starts there: the specification gets an error code
 for the case, and the model and the code are generated again.
+
+Two further gaps are known, and the example stays as it is. The specification
+has no error for an unknown account: the Lean model returns `invalidAmount` in
+that case, and the Go listing declares `ErrAccountNotFound` without using it.
+The example file `examples/account-transfer/account-transfer.md` returns
+`TRANSACTION_FAILED` in step 7, and its type `ErrorCode` does not declare that
+value. That file also names no error for a credit that exceeds the range of
+`Balance`.
 
 ---
 
@@ -3738,6 +3748,7 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.12 | 2027-01-02 | Notes on the account transfer example (D-24 and D-25 of `doc/status/2027-01-02-capabilities-assurance-local-models.md`). A.1, *Why This Works*: the output of `lean` with the line "All proof obligations discharged" is marked as an illustration, because the proof of the example is not finished (A.2, *Status of the Proof*). A.2, *Status of the Proof*: two further gaps are named, and the example stays as it is. The specification has no error for an unknown account, and the example file returns `TRANSACTION_FAILED` without declaring it. `examples/account-transfer/account-transfer.md` 0.3.10: a note names its two gaps, and the specification text below the note is unchanged. README status line to 0.5.12. |
 | 0.5.11 | 2027-01-02 | Correction of the statements on small local models (D-6 of `doc/status/2027-01-02-capabilities-assurance-local-models.md`). The tenet on digital sovereignty said that the paradigm was validated with 30B local models. A.14 shows no result for the one published run of that size, and the consistency report of 2026-06-09 (C18) records that 20B to 30B local models failed on base capability. The tenet now names the validation with frontier models and with 120B open-weight models, and it states 30B local models as a goal whose test results are not yet satisfactory. A.14, *Local model performance*, names the tests of spring 2026 with local models of 14B to 30B. `doc/user-guide.md` 0.5.11: the same correction in section 3.4 and under *Choosing a translator*. The three statements of the current Spec-Schema no longer give 0.3.21 (F-D5 and T-16 of the consistency report): both skeletons use 0.4.0, and the quick reference in section 16 points to `pcd-lint version`. `doc/technical-reference.md` 0.5.11: section 19 names the result of the 30B local run. README status line to 0.5.11. |
 | 0.5.10 | 2027-01-02 | A.12: Rattle (Anthropic, research preview, 2026) and *Languages Designed for Coding Agents: MoonBit and Blood* added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. The Rattle entry records the shared placement of the human review and the difference in the language of the reviewed text. The second entry states the position of PCD: it is a layer above the programming language, a template can select a language designed for agents like any other, and PCD requires none. The F\*/HACL\* entry no longer calls F\* the closest work to the verified path. A.3: note that proofs written by an AI agent are no longer particular to PCD. New references \[Rattle2026\], \[Fei2024\], \[Blood2026\], \[Langton2026\] and \[Giagnorio2026\]. No comparison document: `doc/comparisons/` covers methods and tools, and these are languages. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.10. |
 | 0.5.9 | 2026-12-27 | A.2: correction of the proof status in the account transfer example. The comments in the Go listing called the postconditions proven, and `metadata.json` counted two of two obligations as discharged, although the Lean theorem on the total balance ends with `sorry`. Both statements date from 0.3.7, the first version in this repository. The comments now say that the code checks the preconditions at run time and that the postconditions are not proven for it, and `metadata.json` counts one of two. The comments in the audit bundle say the same. New subsection *Status of the Proof*: what the Lean model shows, what is open, and why a finished proof would not cover the Go code. The reason given there is an overflow of `int64`: it leaves a negative balance, and the specification of the example does not mention it. The specification, the Lean listing and the Go code itself are unchanged. `doc/comparisons/PCD-vs-PDD-Kit.md` is adjusted. Header Version brought forward per D-5; README status line to 0.5.9. |

@@ -1,9 +1,14 @@
 
 # Account Transfer
 
+**Note:** This example has two known gaps, and it stays as it is. Step 7
+returns `TRANSACTION_FAILED`, which the type `ErrorCode` does not declare. No
+step names an error for a credit that exceeds the range of `Balance`.
+Whitepaper A.2, *Status of the Proof*, describes the second case.
+
 ## META
 Deployment:  backend-service
-Version:     0.3.9
+Version:     0.3.10
 Spec-Schema: 0.3.13
 Author:      Matthias G. Eckermann <pcd@mailbox.org>
 License:     CC-BY-4.0
