@@ -1,6 +1,6 @@
 # PCD vs Intentional Programming
 
-Version: 2026.12.26.01
+Version: 2026.12.26.02
 Date:    2026-12-26
 Author:  Matthias G. Eckermann <pcd@mailbox.org>
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -16,7 +16,7 @@ Intentional Programming (IP). Charles Simonyi developed IP at Microsoft
 Research in the 1990s and continued it from 2002 in his own company,
 Intentional Software. Microsoft acquired that company in 2017.
 
-The other entries compare PCD with methods of 2025 and 2026. IP is a
+The first five entries compare PCD with methods of 2025 and 2026. IP is a
 predecessor. The report that announced it is about thirty years older than
 PCD, and IP uses no AI model. The two agree on three ideas: the domain expert
 writes the source, the program is generated from it and can be discarded, and
@@ -304,7 +304,9 @@ capable model for every translation.
 Safety standards allow two ways to use a code generator. Its output is
 verified like other code, or the generator is qualified as a tool and part of
 that verification is omitted. DO-178C refers to DO-330 for tool qualification,
-and ISO 26262 treats confidence in software tools in part 8.
+and ISO 26262 treats confidence in software tools in part 8. SCADE Suite KCG, a
+code generator for embedded control software, shows the second way in
+practice. Its vendor provides the evidence to qualify it for both standards.
 
 A deterministic generator is a candidate for the second way. The sources do
 not report that an IP generator was qualified. A language model does not fit
@@ -370,9 +372,11 @@ inputs it was derived from.
 
 ### 6.1 What PCD can take over
 
-No product is left to integrate with, but the design can still be used. TYPE
-tables are the first step. They have a closed vocabulary, lint rules, and an
-emitter that always gives the same bytes.
+The sources name no product of Intentional Software after 2017. JetBrains MPS
+is a maintained tool with a similar design, and the seventh entry describes a
+possible integration. The design can also be used inside PCD. TYPE tables are
+the first step. They have a closed vocabulary, lint rules, and an emitter that
+always gives the same bytes.
 
 The next candidate is a section that is already a table. Appendix A.2 of the
 whitepaper shows an optional State Machine section with states, valid
@@ -413,13 +417,10 @@ Confirm the following before this entry is quoted.
 - What happened to the workbench and to the trees of its users after 2017? The
   announcements describe where the team went, and nothing else.
 - Why did Microsoft not release IP? Section 2 gives Simonyi's account only.
-- Section 4.6 summarizes DO-330 and ISO 26262 part 8 without a source for each
-  sentence. Have it checked by someone who has qualified a code generator
-  before using it in front of a certifier.
-- Two related approaches are not covered. Model-Driven Architecture separates
-  a platform-independent model from its platform mapping. Language workbenches
-  such as JetBrains MPS edit a tree through projections. Both affect what PCD
-  can claim about technology-agnostic specifications.
+- Section 4.6 rests on a vendor's statement about one qualified generator, on
+  one paper about the qualification of another, and on general knowledge of
+  DO-330 and ISO 26262 part 8. Have it checked by someone who has qualified a
+  code generator before using it in front of a certifier.
 
 ---
 
@@ -457,6 +458,11 @@ The publications were read in extracts on 2026-12-26.
   1997-06-22. Used for the year of the move to Microsoft Research, for
   Simonyi's role in the development of Word and Excel, and for the audience of
   the first system.
+- Ansys, "Efficient Design and Implementation of Safe Space Software in
+  compliance with ECSS-E-ST-40 Rev.1 and ECSS-Q-ST-80C Rev.2 using SCADE
+  Suite", Ansys Innovation Space. S. Tucker Taft, Elie Richa and Andres Toom,
+  "Building Trust in a Model-Based Automatic Code Generator", HILT 2016. Used
+  for the qualified generator in 4.6.
 - github.com/mge1512/pcd at commit 7543b33, read on 2026-12-26. Used for the
   statements about PCD.
 
@@ -471,13 +477,18 @@ The publications were read in extracts on 2026-12-26.
   not break a reference. Weigh them against the readability of the text.
 - Consider a check of EXAMPLES against STEPS before the translation, so that
   an expert sees a contradiction while writing.
-- Write an entry on Model-Driven Architecture and language workbenches.
 - Use the sentence from 3.3 and the paragraph in 6.2 in talks.
 
 ---
 
 ## Changelog
 
+- 2026.12.26.02 - Adjusted to the seventh entry, which covers Model-Driven
+  Architecture and language workbenches. Section 1 counts the entries
+  accordingly. Section 4.6 names a qualified code generator with its sources,
+  and section 7 states what the argument rests on. Section 6.1 refers to
+  JetBrains MPS. The open question and the follow-up action that asked for the
+  seventh entry are removed.
 - 2026.12.26.01 - Initial draft. Sources: the publications listed in section
   8, read in extracts on 2026-12-26; no copy of the software was available.
   Statements about PCD were compared with the `pcd` repository at commit

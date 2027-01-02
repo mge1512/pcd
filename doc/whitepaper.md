@@ -2,9 +2,9 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.4
+**Version:** 0.5.10
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-12-26
+**Date:** 2027-01-02
 
 ---
 
@@ -126,7 +126,7 @@ Coding style and project integration deserve explicit guidance. When PCD-generat
 
 The remaining templates — `gui-tool`, `python-tool`, `library-c-abi`, `verified-library`, `cloud-native`, `project-manifest` — need the spec hash embedding treatment applied to `cli-tool`, `mcp-server`, and `backend-service` this week. This is a mechanical update but a necessary one for consistency.
 
-Publication timing is a strategic decision that remains open. The repository is private. The whitepaper, templates, and toolchain are complete enough for an informed audience to evaluate the paradigm. The decision to publish depends on organizational positioning considerations that are outside the scope of this document. What is clear is that the paradigm is ready to be evaluated — the self-hosting claim is real, the empirical record is solid, and the hard questions have honest answers.
+The repository is public. The whitepaper, templates, and toolchain are complete enough for an informed audience to evaluate the paradigm. The self-hosting claim is real, the empirical record is solid, and the hard questions have honest answers.
 
 ---
 
@@ -877,7 +877,7 @@ ERRORS or whose STEPS include `on failure →` exits.
 
 ## A.2 Complete Example: Account Transfer (Specification → Lean 4 → Go)
 
-**Note:** This example shows the optional formal verification path (using Lean 4 as meta-language). Teams can also choose direct code generation (Specification → Go) for faster iteration. Target language (Go) is derived from the `backend-service` deployment template, not declared by the spec author.
+**Note:** This example shows the optional formal verification path (using Lean 4 as meta-language). Teams can also choose direct code generation (Specification → Go) for faster iteration. Target language (Go) is derived from the `backend-service` deployment template, not declared by the spec author. The proof in this example is not finished. *Status of the Proof* at the end of the example lists what is shown and what is open.
 
 ### Specification (Human-Authored Markdown)
 
@@ -1005,11 +1005,11 @@ type Account struct {
 }
 
 // Transfer moves amount from one account to another.
-// Preconditions (verified via Lean 4):
+// Preconditions (checked at run time, a violation returns an error):
 //   - from.ID != to.ID
 //   - amount > 0
 //   - from.Balance >= amount
-// Postconditions (proven):
+// Postconditions (required by the specification, not proven for this code):
 //   - total balance unchanged
 //   - all balances >= 0
 func Transfer(from, to *Account, amount int64) error {
@@ -1035,12 +1035,12 @@ audit_bundle/
 ├── specification/
 │   └── account_transfer.md          # Human-reviewable specification
 ├── meta_language/                   # Optional: verified path only
-│   └── transfer.lean                # Lean 4 formal model with proofs
+│   └── transfer.lean                # Lean 4 formal model, one theorem open
 ├── generated/
 │   └── transfer.go                  # Deployment code (Go, from backend-service template)
 ├── proofs/                          # Optional: verified path only
-│   ├── conservation.proof           # Proof of balance conservation
-│   └── non_negative.proof           # Proof of non-negative balances
+│   ├── conservation.proof           # Proof of balance conservation (open, see below)
+│   └── non_negative.proof           # Proof of non-negative balances (by the type Nat)
 ├── translation_report/
 │   ├── TRANSLATION_REPORT.md        # AI translator self-evaluation
 │   └── translation-workflow.pikchr  # Pikchr workflow diagram (renders to SVG)
@@ -1091,7 +1091,7 @@ See Appendix A.18 for the second-agent test generation approach.
     "type": "lean4",
     "version": "4.12.0",
     "proof_obligations": 2,
-    "proofs_discharged": 2,
+    "proofs_discharged": 1,
     "proofs_manual": 0
   },
   "code_generation": {
@@ -1106,6 +1106,30 @@ See Appendix A.18 for the second-agent test generation approach.
   }
 }
 ```
+
+### Status of the Proof
+
+The proof in this example is not finished. The specification requires formal
+proofs, so the audit bundle above is incomplete.
+
+| Obligation | Lean 4 model | Go code |
+|------------|--------------|---------|
+| All balances >= 0 | True by construction: `balance` has the type `Nat` | Not proven, and false after an overflow |
+| Total balance unchanged | Open: the theorem ends with `sorry` | Not proven, and false after an overflow |
+
+`metadata.json` therefore counts one of two obligations as discharged. In Lean,
+`sorry` takes the place of a missing proof. Lean reports it as a warning and not
+as an error, so a run without errors does not show that a theorem is proven.
+The Lean listing is not complete either: the definitions of `updateBalance` and
+`totalBalance` are missing, so Lean cannot check it in this form.
+
+A finished proof would cover the Lean model only. The example names no tool for
+the step from Lean 4 to Go, and the number types differ. `Nat` has no negative
+values and no upper limit; `int64` has both. If the new balance of the receiver
+exceeds that limit, `to.Balance += amount` overflows. `Transfer` then returns no
+error and leaves a negative balance. The specification does not mention this
+case. In PCD the correction starts there: the specification gets an error code
+for the case, and the model and the code are generated again.
 
 ---
 
@@ -1127,6 +1151,8 @@ See Appendix A.18 for the second-agent test generation approach.
 3. **Enables safety-critical development** - solves regulatory prohibition on AI-generated code through auditable specifications + formal proofs.
 4. **Flexible verification** - optional meta-language layer (can skip for low-risk components).
 5. **Domain expert authorship** - specifications written by people with system knowledge, not formal methods experts.
+
+Item 2 no longer sets PCD apart on its own. PDD Kit and Rattle, both published in 2026, are built for code and proofs that an AI agent writes (see A.12). Item 5 remains a difference to both: the text that binds their proofs is a formal contract, and a PCD specification is constrained natural language.
 
 ---
 
@@ -1932,10 +1958,22 @@ Formal specification languages used in industry for system design. Amazon Web Se
 Informal Systems — the team behind formal verification work on Cosmos and Tendermint — develops Quint, an executable specification language in the TLA+ family with modern, typed syntax, an integrated simulator and REPL, and the Apalache model checker as backend. The marketing tagline *"AI Generates Code. Quint Generates Confidence."* makes the positioning explicit: Quint sits alongside AI-generated code as a verification artefact. The Quint Connect component generates ITF traces that can be replayed against generated implementations; Quint Studio (closed-source, in private preview) extends the language toolchain with a design-to-production workflow; the Quint LLM Kit packages AI-agent integration. Key differences from PCD: humans write Quint directly — it remains a programming language for specifications, not natural language. The Quint spec lives beside the implementation as a separate artefact; in PCD the specification *is* the artefact and the implementation is its regenerable derivative. Quint provides built-in model checking as the primary verification mechanism; PCD treats formal verification as an optional, pluggable layer (Lean 4 / F* / Dafny). The convergence — Quint and PCD diagnose the same AI-codegen trust gap and reach for structured behavioural artefacts as the answer — is independent confirmation of the problem framing. The paradigms are complementary, and Quint is a credible candidate for the meta-language slot in PCD's optional verification path alongside the established theorem provers \[Quint2026\].
 
 **F* and HACL\***
-Microsoft Research's F* has been used to produce formally verified C code for cryptographic primitives. The HACL* library (used in Firefox, the Linux kernel, and WireGuard) was produced this way. This is the closest existing work to our verified path. Key difference: humans write F* directly. The paradigm's contribution is placing AI as the translator so domain experts — not formal methods specialists — author the translator artifact.
+Microsoft Research's F* has been used to produce formally verified C code for cryptographic primitives. The HACL* library (used in Firefox, the Linux kernel, and WireGuard) was produced this way. Until 2026 this was the closest existing work to our verified path. Rattle and PDD Kit (both below) are closer now, because both are built for proofs that an AI agent writes. Key difference: humans write F* directly. The paradigm's contribution is placing AI as the translator so domain experts — not formal methods specialists — author the translator artifact.
 
 **Dafny**
 Microsoft Research's Dafny compiles verified code to multiple target languages. It is accessible enough that some engineers use it without a formal methods background. Key difference: Dafny is still a programming language. Authors write Dafny, not structured natural language. It is a candidate meta-language within this paradigm, not a competing paradigm.
+
+**Rattle, Anthropic (Research preview, 2026)**
+Rattle is a Rust-like language with dependent types, published in December 2026 as a research preview that is not maintained \[Rattle2026\]. Functions have `requires` and `ensures` contracts in AnTT, the proof assistant of the project. A verified build guarantees that every run of the executable is free of undefined behaviour and meets the contract of its main function. The proofs cover the program down to the bytes of an x86 executable, and the front end of the compiler is trusted. AnTT is designed for projects whose code is written mainly by AI agents. The project states that, given a correct trusted base, a program can be trusted without reading its proofs. A person still has to review the contracts and the specifications. Rattle places the human review where PCD places it: on the statement of what the program must do.
+
+Key differences from Post-Coding Development: the language of the reviewed text. A Rattle contract is written in a proof language, so the reviewer has to read that language. Among its known holes the project lists contracts that say less than they appear to. A PCD specification is constrained natural language that a domain expert can read. The generated code is tested against it, and it is proven only on the optional verified path. Stated as one sentence: Rattle proves code against contracts in a proof language; PCD tests code against a specification in natural language. Rattle is ahead in the strength of its evidence, which covers the shipped executable for every input. On the verified path of PCD, a language model translates the Markdown specification into a formal contract, and that step is not proven. A deployment template could select Rattle as a target language. This has not been tried, and Rattle is an unmaintained preview.
+
+**Languages Designed for Coding Agents: MoonBit and Blood (2024 and 2026)**
+Some new programming languages are designed for code that language models write. MoonBit was started in 2022. In 2024 its authors called it an AI-friendly language whose toolchain is built to work with language models \[Fei2024\]. Blood was published in December 2026 by the company behind the coding agent OpenCode \[Blood2026\]. Its author states that people now neither read nor write most of the code \[Langton2026\]. Its repository states the aim: a complete verdict on each edit within seconds, which covers types, ownership and the tests that the edit can affect. Code is kept in a content-addressed store, and effects and failures are part of each function signature. By a rule of the repository, changes to syntax and diagnostics are tested on agent evals; the evals are not public. Rattle (above) belongs to the same group and relies on proof.
+
+These languages and PCD start from the same observation: people will not read most generated code. They answer it at different layers. The languages change the programming language, so that machines can check, merge and maintain code at low cost, and the code remains the maintained artefact. PCD leaves the programming language as it is and adds a layer above it. The specification is the maintained artefact, and the code is generated again.
+
+Key differences from Post-Coding Development: the role of the programming language. A PCD specification names no language, and a deployment template selects one (A.11). A template can select a language designed for agents like any other language, and PCD requires none. Stated as one sentence: these languages adapt the language to the agent; PCD keeps the language replaceable. A method that required one particular language would no longer be a layer above languages. There are two reasons for caution with a new language as a target. A language model has seen little or no code in it. PCD's own experiment with ATS2 had that result (A.8). A study of two languages with almost no training data, one of them MoonBit, found prompt techniques weaker than further pre-training \[Giagnorio2026\]. Blood is also in early pre-alpha and promises no compatibility before version 1.0. These languages are ahead in the speed of the feedback that an agent gets. They also offer a PCD translation a stricter compile gate. Typed effects, typed failures and refinement types let a compiler check more of a specification. That is one criterion for the choice of a target language. PCD still depends on no particular language.
 
 **Intentional Programming, Charles Simonyi (Microsoft Research and Intentional Software, 1995 to 2017)**
 Intentional Programming (IP) is a predecessor of PCD that uses no AI. Simonyi's report of 1995 asks that implementation detail be separable from the intent of a program, and it makes the description of that intent the source \[Simonyi1995\]. The source is a tree that is displayed and edited in several notations; there is no source text. In the later product, domain experts maintain *domain code* in the terms of their domain, programmers write a generator for that domain, and the generator turns the domain code into C#, Java or another language. After a change the generator runs again \[Simonyi2006\]. Microsoft did not release the research system. Simonyi's company Intentional Software developed a commercial product from 2002 on and was acquired by Microsoft in 2017.
@@ -1943,6 +1981,14 @@ Intentional Programming (IP) is a predecessor of PCD that uses no AI. Simonyi's 
 PCD shares three ideas with IP: the domain expert writes the source, generated code is disposable output, and the source names no programming language. IP had them first.
 
 Key differences from Post-Coding Development: the translator. An IP generator is a program for one domain. It has to be written before the first component of that domain can be generated. After that it gives the same output for the same input, and it can be verified once. PCD uses a language model that reads constrained natural language. No generator has to be written for a domain, and the evidence has to be produced in every run: recorded inputs, a compile gate, tests written from the EXAMPLES, and optionally an independent test suite from a second model. Stated as one sentence: IP relies on the generator; PCD checks each output. Two further differences concern the source. The tree of IP can only be read with its workbench, while a PCD specification is a text file. PCD embeds the hash of the specification in every artefact; the publications on IP describe versioned storage of the tree and no such link. For one part of a specification PCD has a deterministic generator of its own: TYPE tables are translated to a JSON Schema without a model (technical reference, section 21). IP remains ahead in the deterministic generation of behaviour, in notations that are made for a domain, and in references that survive a rename. A full treatment is in `doc/comparisons/PCD-vs-Intentional-Programming.md`.
+
+**Model-Driven Architecture (Object Management Group, 2001)**
+Model-Driven Architecture (MDA) separates the description of a system from its platform. A platform-independent model in UML or in another modelling language is mapped to a platform-specific model and then to code, and the mapping can be exchanged \[OMG2003\]. The deployment templates of PCD follow the same idea. A template has the role of the platform mapping, down to the TYPE-BINDINGS table that maps logical types to the types of the target language. MDA had the idea first: Intentional Programming is a predecessor of the PCD specification, and MDA is a predecessor of the PCD template.
+
+Key differences from Post-Coding Development: what applies the mapping. In MDA a program applies rules to a formal model, so complete code needs a complete formal model. A study with 450 practitioners found that developers rarely generate whole systems in this way, and that the companies that succeeded mostly used languages made for their own domain \[Whittle2014\]. In PCD a language model applies a template to a specification that is partly prose. The specification can be read without training in a modelling language, and the template also covers packages, documentation and evidence. The output has to be checked in every run. Stated as one sentence: in MDA a program applies the platform mapping; in PCD a language model applies it. MDA remains ahead as a vendor-neutral standard, in deterministic mappings, and in executable models that can be tested before the translation. A full treatment is in `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`.
+
+**Language Workbenches (JetBrains MPS and others)**
+A language workbench is a tool in which developers define a domain-specific language together with its editor and its generator. The product of Intentional Software was one, and JetBrains MPS is an open-source one that is maintained today. Since 2026 an MCP server in MPS gives AI coding agents access to its models \[JetBrains2026\]. An agent can write domain code, a person can review it in the notation of the domain, and a deterministic generator translates it. In that order the probabilistic step comes before the review. In PCD it comes after the review of the specification, and the output is checked. The two can be combined, because a deployment template could select such a language as its target. This has not been tried; see section 6.1 of the MDA comparison.
 
 **Low-Code / No-Code Platforms**
 OutSystems, Mendix, Appian and similar platforms allow non-programmers to build applications through visual editors. Key differences: domain-specific (primarily CRUD and workflow applications), no formal verification, not applicable to systems programming, embedded, or safety-critical contexts.
@@ -1953,10 +1999,27 @@ Generates code from freeform natural language prompts. Widely adopted for produc
 **Correct-by-Construction Synthesis (Research)**
 Academic research into automatically synthesising programs from formal specifications exists under labels including "program synthesis", "correct-by-construction development", and "specification-carrying code." Active research groups at MIT, CMU, and several European universities. Key differences: research prototypes, not productised; require formal specification languages (not natural language); no deployment template concept; no pathway to regulated-domain certification.
 
+**Marsha, Alan Technologies (Open source, 2023 and 2026)**
+Marsha is an open-source compiler for natural language. A definition consists of a typed declaration, a description in English and a list of examples, in a syntax that resembles Markdown. A language model writes tests from the definition and then code that has to pass them. The first prototype dates from May 2023. The project paused in November 2023 and resumed in September 2026 \[Marsha2023\]. Marsha generated Python only until 16 December 2026, when Rust and TypeScript were added. Its documentation still describes Python as the single target. In the form of the source Marsha is the nearest neighbour of PCD in this list, and it had that form first. The typed declaration, the description and the examples correspond to TYPES, BEHAVIOR and EXAMPLES.
+
+Key differences from Post-Coding Development: what a definition describes. A Marsha definition describes functions, and the result is a module with its tests. A PCD specification describes a component with interfaces, invariants, ordered steps and deployment, and the result includes packages, documentation and reports. Stated as one sentence: Marsha specifies functions; PCD specifies components. The compiler of Marsha prints an ambiguity as a warning and continues, while PCD asks the author to close it before the translation. Marsha keeps no record of the inputs, and it installs unpinned dependencies during the compilation. Marsha is ahead as a compiler that runs with one command. It also measures a success rate over repeated runs, and it records decisions in a fixed form. A full treatment is in `doc/comparisons/PCD-vs-Marsha.md`.
+
+**SpecLang, GitHub Next (Industry research, 2023)**
+SpecLang was a research prototype of GitHub Next, published in November 2023 and archived since. Its source is a structured text in natural language that the developer maintains. A language model compiles the text, and the generated code is secondary \[SpecLang2023\]. PCD has the same kind of source and the same view of the code, and SpecLang had both before PCD. The prototype generated mobile apps with React Native. Neither the tool nor its source code was released \[Syme2025\].
+
+Key differences from Post-Coding Development: what happens to a gap in the specification. SpecLang lets the model fill it and shows the running app, and the developer adds detail where the choice was wrong. PCD looks for gaps before the translation with a linter, an interview and a review, and it tests the output against the EXAMPLES. Stated as one sentence: in SpecLang the model fills the gaps of the specification; in PCD the author closes them before the translation. PCD also selects the target in a template and records the inputs of each translation. SpecLang is ahead in immediate feedback, in an easy start and in a notation for user interfaces.
+
+No published reason for the end of the project was found. Later texts of GitHub Next ask whether the generated code stays stable when the specification changes. The group continued with the opposite design, in which the code is kept and the specification is temporary \[GitHubNext2024\]. The question applies to PCD as well. In PCD the code may differ after a change. Every output has to compile and to pass tests that are written from the same EXAMPLES, and the inputs are recorded. A full treatment is in `doc/comparisons/PCD-vs-SpecLang.md`. It also covers the successors of SpecLang and the question of a revival.
+
 **AWS Kiro and Spec-Driven Development (Industry, 2025)**
 At AWS re:Invent 2025, Amazon CTO Werner Vogels dedicated his final keynote to spec-driven development as the answer to what he called *verification debt*—the gap between AI code generation speed and human comprehension speed. AWS engineer Clare Liguori demonstrated Kiro, an IDE built around writing specifications before AI generates code, reporting roughly a 2× improvement in shipping time over unstructured AI coding. Vogels explicitly positioned specifications against "vibe coding," citing Dijkstra's formal specifications and the Apollo Guidance System as historical precedents \[Vogels2025\].
 
 Key differences from Post-Coding Development: Kiro is a proprietary, IDE-integrated, AWS-hosted product. It does not define a portable, lintable specification format, has no deployment template abstraction, no formal verification path, no supply chain or packaging conventions, and no pathway to regulated-domain certification. The paradigms are complementary rather than competing. The convergence of Werner Vogels' final keynote with the core thesis of this work—independently developed—is notable external validation of the problem framing.
+
+**Codeplain and the Plain Language (Industry, 2025)**
+Codeplain has the same thesis as PCD. The specification is the durable artefact, code is generated from it again and is not maintained by hand, and a defect is corrected in the specification. The open-source language Plain structures natural language into functional specifications, implementation requirements, test requirements and definitions. A hosted, proprietary renderer generates the code \[Sawers2026\]. The company was founded in 2025 \[Sawers2026\]. Its language is older: the commit history of the open-source client starts in May 2024. It contains specifications in Plain from the first day, one of them for the client itself \[Codeplain2024\]. The first draft of PCD dates from January 2026. The source of both methods is structured natural language, so on regeneration Codeplain is the nearest neighbour of PCD in this list.
+
+Key differences from Post-Coding Development: PCD records a hash of every translation input and embeds the hash of the specification in every artefact; Codeplain documents no comparable link. PCD can run its complete pipeline on infrastructure of the user's choice, while the renderer of Codeplain is a hosted service. PCD keeps technology choices in templates and hints, while Plain states them in the implementation requirements of the specification. PCD can assign the independent tests to a second model. Codeplain is ahead in guided authoring, in named customers and in commercial backing. A full treatment is in `doc/comparisons/PCD-vs-Codeplain-Plain.md`.
 
 **Structured-Prompt-Driven Development (SPDD), Thoughtworks (Industry, 2026)**
 On 28 April 2026, Wei Zhang and Jessie Xia of Thoughtworks published *Structured-Prompt-Driven Development*, a method that treats prompts as version-controlled, reviewable, reusable engineering artifacts. SPDD organises prompts through a seven-part *REASONS Canvas* (Requirements, Entities, Approach, Structure, Operations, Norms, Safeguards) and ships an open-source CLI (`openspdd`) that orchestrates the workflow from analysis through code generation. The core invariant — *"when reality diverges, fix the prompt first, then update the code"* — is shared with PCD \[Zhang2026\].
@@ -1985,6 +2048,21 @@ HDAE and PCD state the division of labour in nearly the same words, both reject 
 Key differences from Post-Coding Development: the two methods make different things durable. HDAE retains the code as the product. Its report counts the generated code as part of what remains durable, beside the specifications, the executable gates and the decision record that bind later changes, and its maintenance path edits the code under a new gate. PCD excludes the code from the durable set: the specification is the sole human-authored artefact, the code is regenerated from it, and a correction edits the specification, the hints or the template. Stated as one sentence: HDAE governs the loop; PCD governs the artefact. The remaining differences follow from that. HDAE's provenance is a provenance of decisions - a curated steering chronology, a pinned evaluated commit, archived benchmark results - and the report itself states that the development trajectory cannot be reconstructed and that no independent reconstruction from the original requirements exists; PCD's provenance is a provenance of derivation, a labelled hash of every translation input and the specification hash embedded in every artefact, which exists so that reconstruction from the specification is checkable. HDAE verifies with one agent against gates the human approved, and the human reviews the evidence; the report names the resulting evaluator bias as a threat to validity. PCD separates translator, test author and reviewer across models. HDAE leaves the implementation language to the human as an architectural decision; PCD derives it from the deployment template. On certification both routes are open and distribute the evidence differently: HDAE's gate ledger is evidence in the form the familiar route requires, in which the code stays the evaluated object and the agent is a controlled part of the development environment, at the cost that the evaluated object changes with every gate; PCD trades code-level review effort for provenance and pipeline evidence.
 
 The two compose, and both ship as agent skills, so the composition is a question of which skill governs which step rather than an integration project. A PCD translation run fits inside an HDAE gate: the goal is a MILESTONE, the acceptance criteria are the EXAMPLES, the verification plan is a lint run, the compile gate and an independent test run, and the evidence is the translation and test reports. One adaptation is required: inside such a gate the agent's revise step edits the specification, the hints or the template and regenerates; it does not edit code. A full treatment is in `doc/comparisons/PCD-vs-HDAE.md`.
+
+**Elephant-Goldfish Model (EGM), Google (Industry, 2026)**
+EGM is a method for designing a software change with AI agents and reviewing the design before it is implemented. A team at Google published it as an open-source plugin in October 2026 \[Suchy2026\]. One session that has the project context, the Elephant, drafts a design document. Reviewers in fresh contexts, the Goldfish, read the document and the material it refers to, and they report findings. A human decides the trade-offs and approves the design. EGM and PCD use the same test of completeness: a reader who has seen nothing else must be able to work from the document without making a design decision.
+
+Key differences from Post-Coding Development: EGM asks the fresh reader for findings; PCD asks the fresh reader for the implementation and tests it. An EGM document describes a change to one repository and lists the files to modify. A PCD specification describes a component and names no file. After the implementation EGM keeps code and document side by side and compares them periodically, while PCD generates the code again from the specification. Stated as one sentence: EGM governs the review; PCD governs the artefact. EGM is ahead in applicability, because it works on a repository of any size and age, and also in the depth of the review before implementation and in adoption. The two can be combined: by the text of its skill, the review loop of EGM accepts a PCD specification as its target. This has not been tried. A full treatment is in `doc/comparisons/PCD-vs-EGM.md`.
+
+**Liatrio Spec-Driven Development Workflow (Industry, 2025)**
+Liatrio SDD is a workflow in four phases for one engineer who works with an AI coding assistant on one piece of work: write a specification, plan tasks, implement them with evidence, validate the result \[Liatrio2025\]. It agrees with PCD on the first step. Intent is written down, questions are answered and evidence is planned before any code exists.
+
+Key differences from Post-Coding Development: the role of the specification after the implementation. The project calls its documents process artefacts, and the code and the tests are the durable result. In PCD the specification is the durable result. A Liatrio specification covers one command-line flag, one API endpoint or one user story in an existing repository, while a PCD specification covers a complete component. Stated as one sentence: Liatrio SDD governs the task; PCD governs the artefact. Liatrio SDD is ahead in the low cost of adoption in any repository, in a stop rule for unverified requirements, and in a check of the changed files against the plan. In the terms of Birgitta Böckeler, Liatrio SDD is spec-first, EGM is spec-anchored and PCD is spec-as-source. This classification was made for the comparison documents and is not hers. A full treatment is in `doc/comparisons/PCD-vs-Liatrio.md`.
+
+**PDD Kit, GitHub Next and Microsoft Research (Research, 2026)**
+PDD Kit, the Proof-Driven Development Kit, gives a coding agent the procedures and the tools to prove that code meets a formal specification \[PDDKit2026\]. The agent settles the intent with a person and writes a plan with one plain sentence for each promise. It writes the formal contracts on the functions, and after the approval it proves the code. The proof runs in the CI with every later change. The proof tool depends on the language: Lean for code in Lean, Verus for Rust, Pulse for C and C#, Gobra for Go. TypeScript is translated to Lean, and Lean is the default for a new project without a stated language. PCD shares the principle that a person approves the specification and does not have to read all the code.
+
+Key differences from Post-Coding Development: what follows from the approval. PDD Kit keeps the code and proves selected functions for all inputs. PCD generates the complete component from the specification and tests it. Stated as one sentence: PDD Kit proves code against a specification; PCD generates code from a specification. PDD Kit is ahead in the strength of its evidence, in tests of the specification itself, and in an enforced list of assumptions. Its proofs apply to the code that is shipped. The verified path of PCD proves a separate model, and the repository of PCD contains no finished proof yet. The two can be combined, because generated code can be proven in place. This has not been tried. A full treatment is in `doc/comparisons/PCD-vs-PDD-Kit.md`.
 
 **Coding Agents as Normal Technology, Narayanan and Kapoor (Analysis, 2026)**
 This entry is an analysis rather than a methodology, and so does not appear in the comparison table above. On 11 June 2026, Arvind Narayanan and Sayash Kapoor - authors of *AI as Normal Technology* - argued that AI has not displaced software engineers and will not, even in the profession where AI capability and adoption are furthest along. Their model is a *decide-execute-deliver sandwich*, with deep understanding of the codebase, the business, and the environment as a prerequisite for all three layers: AI has compressed the middle, execute layer almost completely, but the two ends resist automation. They marshal the empirical case that writing code was never the bottleneck - studies put coding at 9 to 61 percent of developer time, and the Demirer et al. data show large coding-activity gains attenuating to a 30 percent release increase - and they ground the structural claim in Fred Brooks' forty-year-old distinction between essential and accidental complexity: tooling reduces only the accidental kind, while specifying correct behaviour is the essential kind \[Narayanan2026, Demirer2026, Brooks1986\].
@@ -2021,19 +2099,29 @@ throughout the tooling and documentation.
 | Quint (Informal Systems) | Typed executable spec language | Yes (companion to AI codegen) | Yes (Apalache model checker) | No | No |
 | F* / HACL* | F* code | No | Yes (dependent types) | Yes (crypto) | No |
 | Dafny | Dafny code | No | Yes (SMT) | No | No |
+| Rattle (research preview, 2026) | Contracts in a proof language; agents write most code and proofs | Yes | Yes (AnTT proof checker, down to the executable) | No | No |
+| Languages for coding agents (MoonBit, Blood) | Code in a new language, mostly through agents | Yes | No (tests; Blood adds run-time contracts and model checking of finite models) | No | No |
 | Intentional Programming (1995 to 2017) | Domain code in a structured tree; programmers write a generator per domain | No | No | No | No (target decided in the generator) |
+| Model-Driven Architecture (MDA) | Platform-independent model in a modelling language | No | No | No | Partial (platform mappings) |
+| Language workbenches (JetBrains MPS) | Domain code; developers write language and generator | Optional (agent access since 2026) | No | No | No |
 | LLM code generation | Prompts + code | Yes | No | **Prohibited** | No |
+| Marsha (2023, resumed 2026) | Typed declaration, description and examples per function | Yes | No | No | No (Python only until December 2026) |
+| SpecLang (GitHub Next, 2023) | Structured natural-language spec | Yes | No | No | No (React Native in the prototype) |
 | AWS Kiro | IDE-guided spec | Yes | No | No | No |
+| Codeplain / Plain | Structured natural-language spec (Plain) | Yes (hosted renderer) | No | No | No |
 | Thoughtworks SPDD | Structured prompt (REASONS Canvas) | Yes | No | No | No |
 | AI Unified Process (AIUP) | Use Case spec (UC-XXX) | Yes | No | No | No |
 | Spec Kitty | Structured requirements spec + charter | Yes (agent orchestration) | No | No | No (per-mission templates) |
 | Human-Directed Agentic Engineering (HDAE) | Architecture, constraints, executable gates | Yes (bounded agent loops) | No | No | No |
+| Elephant-Goldfish Model (EGM) | Design document for a change, drafted with an agent | Yes (drafting, and review in fresh contexts) | No | No | No |
+| Liatrio SDD | Specification for one piece of work | Yes (one assistant, four phases) | No | No | No |
+| PDD Kit | Answers and approval of a plan; the agent writes the contracts | Yes | Yes (Lean, Verus, Pulse, Gobra; TLA+ for models) | No | No |
 | Program synthesis (research) | Formal spec language | Partial | Yes | No | No |
 | **Post-Coding Development** | **Structured natural language** | **Yes** | **Optional, pluggable** | **Yes (translator target)** | **Yes** |
 
 ### What Is Genuinely Novel
 
-The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). They are not part of this claim.
+The domain expert as author, generated code as disposable output, and a source that names no programming language are older than PCD (see Intentional Programming above). The same applies to a platform mapping that is separate from the description and can be exchanged (see Model-Driven Architecture above). They are not part of this claim. Structured natural language as the source is older as well (see Marsha, SpecLang and Codeplain above). So is a tool that is specified in its own format (see Codeplain above). Items 1 and 5 below therefore belong to the claim only in combination with the other items.
 
 The combination that does not exist elsewhere:
 
@@ -3230,6 +3318,40 @@ comparison report. This is itself a candidate for specification under PCD
 
 - \[Simonyi2006\] Charles Simonyi, Magnus Christerson and Shane Clifford, *"Intentional Software"*, in Proceedings of OOPSLA 2006, ACM, pages 451-464. https://doi.org/10.1145/1167473.1167511
 
+- \[OMG2003\] Object Management Group, *"MDA Guide Version 1.0.1"*, document omg/2003-06-01, June 2003. Overview: https://www.omg.org/mda/specs.htm
+
+- \[Whittle2014\] Jon Whittle, John Hutchinson and Mark Rouncefield, *"The State of Practice in Model-Driven Engineering"*, IEEE Software 31(3), pages 79-85, 2014. https://doi.org/10.1109/MS.2013.65
+
+- \[JetBrains2026\] JetBrains, *"MPS 2026.1 Has Been Released!"*, The JetBrains Blog, 14 July 2026. https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/
+
+- \[Marsha2023\] Alan Technologies, *Marsha*, source repository (MIT licence). First compiler prototype in commit `29784e3`, 31 May 2023. Read at commit `4ec0fba` of 24 December 2026. https://github.com/alantech/marsha
+
+- \[SpecLang2023\] Johan Rosenkilde, Russell Horton, Krzysztof Cieślak and Jonathan Carter, *"SpecLang"*, GitHub Next, November 2023. https://githubnext.com/projects/speclang/
+
+- \[GitHubNext2024\] GitHub Next, *"Origins of Copilot Workspace"*, April 2024. https://github.com/githubnext/copilot-workspace-user-manual/blob/main/origins.md
+
+- \[Syme2025\] Don Syme, Edward Aftandilian, Jonathan Carter et al., *"Extract, Edit, Apply"*, GitHub Next Technical Report GHN-TR-1002, March 2025. https://github.com/githubnext/eea/blob/main/docs/report.md
+
+- \[Sawers2026\] Paul Sawers, *"Code should be regenerated, not maintained: Codeplain makes the case for spec-driven development"*, The New Stack, 25 June 2026. Language: https://plainlang.org
+
+- \[Codeplain2024\] Codeplain, *plain2code client*, source repository (MIT licence). First specifications in Plain in commit `ef49be63ad88`, 14 May 2024. Commit history read on 26 December 2026. https://github.com/Codeplain-ai/codeplain
+
+- \[Suchy2026\] Brian Suchy, Jim Quinn, Elise Ewing, Oliver Newth and Dave Rensin, *"Introducing the Elephant-Goldfish Model plugin: scaling design-driven AI software development"*, Google Open Source Blog, 22 October 2026. Project: https://github.com/google/elephant-goldfish-model
+
+- \[PDDKit2026\] GitHub Next and Microsoft Research, *PDD Kit*, source repository (MIT licence), release 0.0.20 of 26 December 2026. Project page published in November 2026: https://githubnext.com/projects/pdd-kit/. Source: https://github.com/githubnext/pdd-kit
+
+- \[Rattle2026\] Anthropic, *Rattle*, source repository (Apache-2.0 licence), research preview, initial release in commit `3237c14` of 17 December 2026. Threat model: `rattle/docs/THREAT_MODEL.md`; proof assistant: `antt/README.md`. https://github.com/anthropics/rattle
+
+- \[Fei2024\] Haoxiang Fei, Yu Zhang, Hongbo Zhang et al., *"MoonBit: Explore the Design of an AI-Friendly Programming Language"*, LLM4Code '24, Lisbon, April 2024. https://llm4code.github.io/assets/pdf/papers/7.pdf
+
+- \[Blood2026\] Anomaly, *Blood*, source repository (MIT licence). First public release 0.0.19 of 22 December 2026; read at commit `2235a16` of 1 January 2027 (`README.md`, `AGENTS.md`, `.github/SECURITY.md`). https://github.com/anomalyco/blood
+
+- \[Langton2026\] Kit Langton in an interview with Joel Hooks, 25 November 2026, as quoted in the entry *Blood* of the catalogue agentlanguages.dev (last updated 31 December 2026). https://agentlanguages.dev/languages/blood/
+
+- \[Giagnorio2026\] Alessandro Giagnorio, Alberto Martin-Lopez and Gabriele Bavota, *"No Resource, No Benchmarks, No Problem? Evaluating and Improving LLMs for Code Generation in No-Resource Languages"*, arXiv:2606.16827, 15 June 2026. https://arxiv.org/abs/2606.16827
+
+- \[Liatrio2025\] Liatrio, *Spec-Driven Development workflow*, first release October 2025, read at version 1.14.3. https://github.com/liatrio-labs/spec-driven-workflow
+
 - \[Narayanan2026\] Arvind Narayanan and Sayash Kapoor, *"Why AI hasn't replaced software engineers, and won't"*, AI as Normal Technology, 11 June 2026. https://www.normaltech.ai/p/why-ai-hasnt-replaced-software-engineers
 
 - \[Demirer2026\] Mert Demirer, Leon Musolff and Liyuan Yang, *"Writing Code vs. Shipping Code: Productivity Effects Across Generations of AI Coding Tools"*, NBER Working Paper No. 35275, May 2026. https://www.nber.org/papers/w35275
@@ -3613,6 +3735,12 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.10 | 2027-01-02 | A.12: Rattle (Anthropic, research preview, 2026) and *Languages Designed for Coding Agents: MoonBit and Blood* added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. The Rattle entry records the shared placement of the human review and the difference in the language of the reviewed text. The second entry states the position of PCD: it is a layer above the programming language, a template can select a language designed for agents like any other, and PCD requires none. The F\*/HACL\* entry no longer calls F\* the closest work to the verified path. A.3: note that proofs written by an AI agent are no longer particular to PCD. New references \[Rattle2026\], \[Fei2024\], \[Blood2026\], \[Langton2026\] and \[Giagnorio2026\]. No comparison document: `doc/comparisons/` covers methods and tools, and these are languages. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.10. |
+| 0.5.9 | 2026-12-27 | A.2: correction of the proof status in the account transfer example. The comments in the Go listing called the postconditions proven, and `metadata.json` counted two of two obligations as discharged, although the Lean theorem on the total balance ends with `sorry`. Both statements date from 0.3.7, the first version in this repository. The comments now say that the code checks the preconditions at run time and that the postconditions are not proven for it, and `metadata.json` counts one of two. The comments in the audit bundle say the same. New subsection *Status of the Proof*: what the Lean model shows, what is open, and why a finished proof would not cover the Go code. The reason given there is an overflow of `int64`: it leaves a negative balance, and the specification of the example does not mention it. The specification, the Lean listing and the Go code itself are unchanged. `doc/comparisons/PCD-vs-PDD-Kit.md` is adjusted. Header Version brought forward per D-5; README status line to 0.5.9. |
+| 0.5.8 | 2026-12-26 | A.12: PDD Kit (GitHub Next and Microsoft Research, research, 2026) added to *Closest Existing Approaches* (after Liatrio) and to *Comparative Summary*. The entry records the shared principle of approving a specification, the proof tools with the role of Lean, and the difference between proving code and generating it. It also states that the verified path of PCD proves a separate model and has no finished proof yet. New reference \[PDDKit2026\]. Full treatment in the new `doc/comparisons/PCD-vs-PDD-Kit.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.8. |
+| 0.5.7 | 2026-12-26 | A.12: Marsha (Alan Technologies, open source, 2023 and 2026) added to *Closest Existing Approaches* (before SpecLang) and to *Comparative Summary*. The entry records that Marsha had typed declarations, descriptions and examples with generated tests first, that it generated Python only until 16 December 2026, and that its unit is the function where the unit of PCD is the component. *What Is Genuinely Novel* names Marsha beside SpecLang and Codeplain for item 1. New reference \[Marsha2023\]. Full treatment in the new `doc/comparisons/PCD-vs-Marsha.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.7. |
+| 0.5.6 | 2026-12-26 | A.12: SpecLang (GitHub Next, industry research, 2023) added to *Closest Existing Approaches* (before AWS Kiro) and to *Comparative Summary*. The entry records that SpecLang had the structured source in natural language and the secondary role of the code first, and it derives the differences from what happens to a gap in the specification. It takes up the question of GitHub Next about stability after a change and gives the answer of PCD. *What Is Genuinely Novel* names SpecLang beside Codeplain for item 1. New references \[SpecLang2023\], \[GitHubNext2024\] and \[Syme2025\]. Full treatment in the new `doc/comparisons/PCD-vs-SpecLang.md`, with the reasons for the end of the project as far as they are documented, its successors, and the question of a revival. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.6. |
+| 0.5.5 | 2026-12-26 | A.12: five entries added to *Closest Existing Approaches* and to *Comparative Summary*. Two are predecessors, placed after Intentional Programming: Model-Driven Architecture (MDA, Object Management Group, 2001) and language workbenches (JetBrains MPS). The MDA entry records that MDA had the separate platform mapping first, the role that deployment templates have in PCD, and derives the differences from what applies the mapping: a program in MDA, a language model in PCD. Three are contemporary methods whose comparison documents existed without an entry here: Codeplain (after AWS Kiro), the Elephant-Goldfish Model and the Liatrio workflow (after HDAE). *What Is Genuinely Novel* also excludes the separate platform mapping from the claim, and it limits items 1 and 5, structured natural language as the source and self-hosting, to the combination, because the commit history of the Codeplain client starts in May 2024 with specifications in Plain, one of them for the client itself. *Strategic Priorities*: the paragraph on publication says that the repository is public. New references \[OMG2003\], \[Whittle2014\], \[JetBrains2026\], \[Sawers2026\], \[Codeplain2024\], \[Suchy2026\] and \[Liatrio2025\]. Full treatment of MDA and language workbenches in the new `doc/comparisons/PCD-vs-Model-Driven-Architecture.md`; the Intentional Programming comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.5. |
 | 0.5.4 | 2026-12-26 | A.12: Intentional Programming (IP, Charles Simonyi, Microsoft Research and Intentional Software, 1995 to 2017) added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. IP is a predecessor without AI: domain experts write the source, programmers write a generator for each domain, and generated code is disposable. The entry records the three ideas that PCD shares with IP and derives the differences from the translator: IP relies on the generator, PCD checks each output. *What Is Genuinely Novel* excludes the three shared ideas from the claim. New references \[Simonyi1995\] and \[Simonyi2006\]. Full treatment in the new `doc/comparisons/PCD-vs-Intentional-Programming.md`. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version and Date brought forward per D-5; README status line to 0.5.4. |
 | 0.5.3 | 2026-11-25 | Hints for mcp-go, release 1 of library v1.6.0. The label of a hints file is its `Version:` field and, when it has one, its `Release:` field: `Release` counts the changes of the file since the library version was last set, and `scripts/check-version-bump.sh` reads both. New in the hints: a Debian section (source format `3.0 (quilt)`, the vendor tarball as component tarball `<source>_<version>.orig-vendor.tar.xz`, which dpkg-source unpacks into `vendor/`), `make clean` removes `vendor/`, and two gotchas: `server.WithRecovery()` writes nothing to standard error, and the Go package `regexp` refuses a repeat count above 1000. Translation procedure: the `Spec-SHA256:` field of a report is a plain line, the form that `pcd-lint check-report=true` (RULE-18) looks for; two translation reports had written it as a table row. Follow-on: `make skills`, `make spec`, pcd-translate 0.3.3, pcd-skills packaging 0.5.3. |
 | 0.5.2 | 2026-11-25 | Hints for mcp-go raised from library v0.46.0 to v1.6.0. The label of the hints file is the library version, so the two move together. v1.6.0 needs Go 1.25.5 or later. The tool handler shape reads arguments with the accessor methods of the request; the former shape indexed a value of type `any` and did not compile. New gotcha: a tool filter runs for every `tools/call` as well as for `tools/list`. New rule for vendored dependencies: `vendor/` is never committed and never part of the source tarball. It goes into `%{name}-%{version}-vendor.tar.xz`, and the Makefile sketch gets a target `vendor` that `build` depends on. Follow-on: `make skills`, pcd-translate 0.3.2, pcd-skills packaging 0.5.2. Open: the specification of mcp-server-pcd still pins v0.46.0. |
