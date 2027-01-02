@@ -2,7 +2,7 @@
 ## Human Intent, Machine Implementation
 
 **Status:** Draft
-**Version:** 0.5.10
+**Version:** 0.5.11
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
 **Date:** 2027-01-02
 
@@ -78,7 +78,7 @@ From these translator goals follow: removing target language as a specification 
 
 **Specifications have a lifecycle.** A specification is not written once and frozen. Requirements change, behaviors are added, types evolve. When a specification changes, the impact must be assessed: does this change affect the scaffold, the type system, or the interfaces? If so, full regeneration is required. If the change is isolated to the steps of one or two behaviors, incremental update is viable. The scaffold boundary is the decision point. Implementation decisions from prior translation runs that are not captured in the specification are recorded in a decisions hints file alongside the specification — this preserves architectural memory across runs without contaminating the specification itself.
 
-**Digital sovereignty is a design goal.** Any capable LLM can translate a PCD specification. The paradigm has been empirically validated on frontier cloud models, 120B open-weight models hosted at EU providers, and 30B local models running on commodity hardware. The specification format, the templates, and the prompts are all open source. No part of the workflow requires a specific vendor.
+**Digital sovereignty is a design goal.** Any capable LLM can translate a PCD specification. The paradigm has been empirically validated on frontier cloud models and on 120B open-weight models hosted at EU providers. Running it with 30B local models on commodity hardware is a goal, and the results of the tests so far are not yet satisfactory (A.14). The specification format, the templates, and the prompts are all open source. No part of the workflow requires a specific vendor.
 
 **Openness and self-hosting validate the paradigm.** The specification format, deployment templates, prompts, and all tooling are published under open licenses. The toolchain itself — `pcd-lint`, `mcp-server-pcd` — was produced from PCD specifications with zero hand-written implementation code. A paradigm that cannot describe its own tooling has not yet proved its expressiveness.
 
@@ -2495,7 +2495,10 @@ LLM-F (30B, CPU-only) was extremely slow. For production use, local model
 inference requires GPU acceleration. CPU-only inference is feasible for
 testing and validation only. A 120B model (LLM-E) on GPU-accelerated
 infrastructure at a regional EU provider performed comparably to frontier
-models on deliverable completeness.
+models on deliverable completeness. Further tests in spring 2026 with local
+models of 14B to 30B did not complete the first milestone of a larger
+component. Running PCD with local models of this size is a goal, and the
+results so far are not yet satisfactory.
 
 ### LLM-H: v0.3.21 regeneration runs (2026-04-07)
 
@@ -3735,6 +3738,7 @@ rule definitions (RULE-19, RULE-20, RULE-21), worked example — is in
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.5.11 | 2027-01-02 | Correction of the statements on small local models (D-6 of `doc/status/2027-01-02-capabilities-assurance-local-models.md`). The tenet on digital sovereignty said that the paradigm was validated with 30B local models. A.14 shows no result for the one published run of that size, and the consistency report of 2026-06-09 (C18) records that 20B to 30B local models failed on base capability. The tenet now names the validation with frontier models and with 120B open-weight models, and it states 30B local models as a goal whose test results are not yet satisfactory. A.14, *Local model performance*, names the tests of spring 2026 with local models of 14B to 30B. `doc/user-guide.md` 0.5.11: the same correction in section 3.4 and under *Choosing a translator*. The three statements of the current Spec-Schema no longer give 0.3.21 (F-D5 and T-16 of the consistency report): both skeletons use 0.4.0, and the quick reference in section 16 points to `pcd-lint version`. `doc/technical-reference.md` 0.5.11: section 19 names the result of the 30B local run. README status line to 0.5.11. |
 | 0.5.10 | 2027-01-02 | A.12: Rattle (Anthropic, research preview, 2026) and *Languages Designed for Coding Agents: MoonBit and Blood* added to *Closest Existing Approaches* (after Dafny) and to *Comparative Summary*. The Rattle entry records the shared placement of the human review and the difference in the language of the reviewed text. The second entry states the position of PCD: it is a layer above the programming language, a template can select a language designed for agents like any other, and PCD requires none. The F\*/HACL\* entry no longer calls F\* the closest work to the verified path. A.3: note that proofs written by an AI agent are no longer particular to PCD. New references \[Rattle2026\], \[Fei2024\], \[Blood2026\], \[Langton2026\] and \[Giagnorio2026\]. No comparison document: `doc/comparisons/` covers methods and tools, and these are languages. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.10. |
 | 0.5.9 | 2026-12-27 | A.2: correction of the proof status in the account transfer example. The comments in the Go listing called the postconditions proven, and `metadata.json` counted two of two obligations as discharged, although the Lean theorem on the total balance ends with `sorry`. Both statements date from 0.3.7, the first version in this repository. The comments now say that the code checks the preconditions at run time and that the postconditions are not proven for it, and `metadata.json` counts one of two. The comments in the audit bundle say the same. New subsection *Status of the Proof*: what the Lean model shows, what is open, and why a finished proof would not cover the Go code. The reason given there is an overflow of `int64`: it leaves a negative balance, and the specification of the example does not mention it. The specification, the Lean listing and the Go code itself are unchanged. `doc/comparisons/PCD-vs-PDD-Kit.md` is adjusted. Header Version brought forward per D-5; README status line to 0.5.9. |
 | 0.5.8 | 2026-12-26 | A.12: PDD Kit (GitHub Next and Microsoft Research, research, 2026) added to *Closest Existing Approaches* (after Liatrio) and to *Comparative Summary*. The entry records the shared principle of approving a specification, the proof tools with the role of Lean, and the difference between proving code and generating it. It also states that the verified path of PCD proves a separate model and has no finished proof yet. New reference \[PDDKit2026\]. Full treatment in the new `doc/comparisons/PCD-vs-PDD-Kit.md`; the SpecLang comparison is adjusted to it. Mirror update applied to `doc/technical-reference.md` section 18 and References. Header Version brought forward per D-5; README status line to 0.5.8. |

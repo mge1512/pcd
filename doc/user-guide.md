@@ -1,8 +1,8 @@
 # PCD User Guide
 
-**Version:** 0.5.0
+**Version:** 0.5.11
 **Author:** Matthias G. Eckermann <pcd@mailbox.org>
-**Date:** 2026-11-04
+**Date:** 2027-01-02
 **License:** CC-BY-4.0
 
 ---
@@ -452,8 +452,9 @@ gap-fill from long source material. Assembling a long specification in one
 block, milestone design and the self-check are more reliable with larger
 models. With a very small model, hand the collected answers to a larger one
 for that step. Translation and independent test authoring have been run with
-frontier models, with 120B open-weight models at EU providers and with 30B
-local coder models (whitepaper A.14). The compile gate and the independent
+frontier models and with 120B open-weight models at EU providers (whitepaper
+A.14). Running them with 30B local models is a goal, and the results of the
+tests so far are not yet satisfactory. The compile gate and the independent
 tests are the floor whatever the model. Small models do better with concrete
 file names in place of placeholders, and with the delivery phased as the
 template's `## EXECUTION` section prescribes. An interrupted run resumes by
@@ -504,7 +505,7 @@ Every spec follows this skeleton:
 ## META
 Deployment:   cli-tool
 Version:      0.1.0
-Spec-Schema:  0.3.21
+Spec-Schema:  0.4.0
 Author:       Your Name <you@example.org>
 License:      Apache-2.0
 Verification: none
@@ -562,7 +563,7 @@ All seven must be present or `pcd-lint` will report errors.
 ## META
 Deployment:   <template>       # cli-tool | mcp-server | cloud-native | ...
 Version:      0.1.0            # your spec version (MAJOR.MINOR.PATCH)
-Spec-Schema:  0.3.21           # PCD schema version — use current
+Spec-Schema:  0.4.0            # current PCD schema version (pcd-lint version prints it)
 Author:       Name <email>     # repeatable; multiple Author: lines allowed
 License:      Apache-2.0       # SPDX identifier
 Verification: none             # none | lean4 | fstar | dafny | custom
@@ -1228,8 +1229,10 @@ its later milestones implementing individual collectors may not be.
 ### Choosing a translator
 
 Any capable LLM works. The paradigm has been validated on frontier cloud
-models, 120B open-weight models at EU providers, and 30B local models
-(Ollama). Larger context windows produce more complete deliverable sets.
+models and on 120B open-weight models at EU providers. Running it with 30B
+local models (Ollama) is a goal, and the results of the tests so far are not
+yet satisfactory. Larger context windows produce more complete deliverable
+sets.
 For `mcp-server-pcd` style components with many embedded assets, full
 input (all templates, hints, prompts) is required for correct embedding
 — partial input produces placeholder assets.
@@ -1460,7 +1463,7 @@ Hints file layers:   <template>.<lang>.milestones.hints.md
                      <scope>.<lang>.style.hints.md         (company or project; preset hierarchy)
                      <specname>.<lang>.decisions.hints.md  (next to spec; generated)
 
-Current Spec-Schema: 0.3.21
+Current Spec-Schema: printed by "pcd-lint version" (0.4.0 on 2027-01-02)
 ```
 
 ---
