@@ -1,12 +1,12 @@
 # PCD as Skills - Decision Record and Path
 
-Version:     2026.11.04.06
+Version:     2027.01.02.01
 Refers-to:   2026-06-09-pcd-consistency-decisions.md (D-6, D-7, D-10, T-20, T-23);
              github.com/mge1512/skill-claudism-pass (skill repository convention)
 Decided-by:  Matthias G. Eckermann, 2026-11-03 and 2026-11-04
 Recorded-by: Claude (Fable 5.1), same days
 Baseline:    commit 6392d57 (2026-10-16), framework 0.4.10
-Status:      Draft; P-8 awaits a ruling, everything else is ready to execute
+Status:      Draft; P-8 is ruled by D-31 of 2027-01-02, everything else is ready to execute
 
 <!-- variant: eu -->
 
@@ -33,7 +33,7 @@ Status:      Draft; P-8 awaits a ruling, everything else is ready to execute
 
 Withdrawn: P-6, dropping the asset-serving MCP tools (D-10). Withdrawn: P-7, splitting the tools into a repository of their own; one source repository suffices once the skills are published per D-9.
 
-Awaiting a ruling: P-8.
+Awaiting a ruling: none. P-8 is ruled by D-31 of `2027-01-02-capabilities-assurance-local-models.md`: the milestone state leaves the specification, and git references alone are not its carrier. The carrier is open point O-11 of that record.
 
 Ready to execute: the rest; P-9 and O-3 apply as defaults until overruled.
 
@@ -166,3 +166,4 @@ Order inside a phase is fixed by the dependencies. Between phases: A runs first,
 - 2026.11.04.04 - Executed with PR A-4. `pcd-translate` 0.2.0 with the modes translator, test-author, review, security-review and tiebreak. Guard with the D-11 override: bundle hashes verified by `sha256sum`, recorded as `Guard-Override:`. The P-5 lines in the reports. `UPGRADE.md` beside the specification as the committed upgrade brief, outside the specification hash. The four translation-side prompts are copied into the skill under `prompts/` until A-5. Correction to the pre-existing skill text: pcd-slice produces no source-region line numbers, so review modes cite bundle name and section heading. Pulled forward from A-6: `scripts/mirror-skill.sh`, so that the mirror repositories can be filled from a committed state before the release workflow exists; A-6 wraps it in the workflow. `check-tools.sh` ignores `.git` in an installed copy (found by testing a clone of a mirror).
 - 2026.11.04.05 - Executed as the follow-up commit to PR A-4, after the maintainer had pushed A-4. Publication mechanics corrected: the mirror tag is the skill's version (`v0.1.0` for metadata version 0.1.0), not a tag copied from `pcd`, and a version the mirror has published is never republished with other content. New `tools/pcd-skills/mirror-release.yml`, installed into each mirror by `scripts/mirror-skill.sh`: on the tag, the mirror verifies the manifest, builds the reproducible `<name>.skill` archive with `git archive` and attaches it with `SHA256SUMS` to a GitHub release, with the mirror's own token, so the mirrors need no credential from `pcd` beyond push. A-6 keeps only the orchestration (run the script for every skill on a `pcd` tag, build the RPM). `check-tools.sh` also ignores `.github` in an installed copy. The row 2026.11.04.04 above describes the pushed state and is unchanged.
 - 2026.11.04.06 - Executed with PR A-5 (framework 0.5.0). `prompts/` retired as a source directory (P-3). The seven prompt files moved into the skills as `modes/*-procedure.md`, bytes unchanged; `prompts/` is rebuilt by `make skills` from `prompts/MAP` as copies under the former names. The copies keep the paths and hashes that the deployment templates and the MCP server's embedded assets refer to, so A-5 moves no spec hash. Finding: the committed pcd-lint bundle `tools/pcd-lint/spec/prompt.md` was a raw copy with unresolved placeholders while the `make spec` rule materialises them, which made `make check-spec` depend on file timestamps; re-pinned to the materialised form in A-5, harmless to the existing audit chain because the pcd-lint report predates T-23 and records no prompt hash. Both skills at 0.3.0 (maintainer: align). New rule in `check-versions`: a skill's version moves with any change under its directory, since the mirror publishes the directory under that label and refuses a republication. The two prompt READMEs retired into user guide section 3.4. T-22 (external `CHANGELOG.md`) documented in the user guide. Technical reference section 12 has the P-5 lines and the tuple wording. Open: the procedure files still show `Spec-Schema: 0.3.21` in their examples. The skills override it (rule in `pcd-spec/SKILL.md`); the text itself changes with the MCP asset refresh in C-2, when the bytes may move.
+- 2027.01.02.01 - P-8 ruled by D-31 of `2027-01-02-capabilities-assurance-local-models.md`. Neither form of the P-8 row is chosen as it stands: the state leaves the specification, and git references alone are not its carrier.
